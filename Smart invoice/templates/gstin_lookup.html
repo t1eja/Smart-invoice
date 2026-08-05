@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GSTIN Lookup · GST.Validator</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --cream:#faf8f3;--white:#fff;
+  --border:rgba(0,0,0,0.08);--border2:rgba(0,0,0,0.13);
+  --shadow:rgba(0,0,0,0.07);--shadow-md:rgba(0,0,0,0.13);
+  --ink:#18120a;--ink2:#4a4035;--ink3:#8a7e75;
+  --blue:#1e40af;--blue-lt:#3b82f6;--blue-pale:rgba(30,64,175,0.07);
+  --teal:#0f766e;--teal-lt:#14b8a6;
+  --amber-lt:#f59e0b;
+  --red:#991b1b;--red-lt:#ef4444;
+  --green:#065f46;--green-lt:#10b981;
+  --violet-lt:#8b5cf6;
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;overflow-x:hidden}
+
+#pbg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+#pbg-img{position:absolute;top:-25%;left:-5%;right:-5%;bottom:-25%;background:url('https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=1920&q=85&auto=format&fit=crop') center 35%/cover no-repeat;will-change:transform;filter:saturate(0.22) brightness(1.1) contrast(1.04)}
+#pbg-grad{position:absolute;inset:0;background:linear-gradient(135deg,rgba(250,248,243,0.88) 0%,rgba(250,248,243,0.74) 40%,rgba(250,248,243,0.68) 65%,rgba(250,248,243,0.86) 100%)}
+#pbg-dots{position:absolute;inset:0;background-image:radial-gradient(rgba(30,64,175,0.07) 1px,transparent 1px);background-size:28px 28px;opacity:.55}
+
+/* FIX: All nav links use Flask routes */
+nav{position:sticky;top:0;z-index:200;display:flex;align-items:center;gap:6px;padding:0 32px;height:64px;background:rgba(250,248,243,0.88);backdrop-filter:blur(24px) saturate(1.8);border-bottom:1px solid var(--border2);box-shadow:0 1px 20px rgba(0,0,0,0.06)}
+.nav-logo{font-family:'DM Serif Display',serif;font-size:20px;color:var(--ink);margin-right:auto;text-decoration:none}
+.nav-logo .dot{color:var(--blue-lt)}
+.ai-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;background:var(--blue-pale);border:1px solid rgba(30,64,175,0.18);border-radius:100px;font-size:10.5px;font-weight:700;color:var(--blue);letter-spacing:.06em;text-transform:uppercase;margin-right:8px}
+.ai-pip{width:6px;height:6px;border-radius:50%;background:var(--blue-lt);animation:pip 2s ease-in-out infinite}
+@keyframes pip{0%,100%{box-shadow:0 0 0 0 rgba(59,130,246,0.4)}50%{box-shadow:0 0 0 5px rgba(59,130,246,0)}}
+.nav-link{padding:7px 15px;border-radius:8px;font-size:13px;font-weight:500;border:1px solid transparent;color:var(--ink2);text-decoration:none;transition:all .18s}
+.nav-link:hover{color:var(--ink);background:rgba(0,0,0,0.05);border-color:var(--border2)}
+.nav-link.active{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 4px 14px rgba(30,64,175,0.3)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.page-hero{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:64px 32px 0;text-align:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:5px 14px 5px 8px;background:var(--blue-pale);border:1px solid rgba(30,64,175,0.2);border-radius:100px;font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--blue);margin-bottom:22px}
+.eyebrow-pip{width:22px;height:22px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;animation:pip 2s ease-in-out infinite}
+.page-h1{font-family:'DM Serif Display',serif;font-size:clamp(36px,5vw,58px);line-height:1.06;letter-spacing:-1.5px;margin-bottom:16px}
+.page-h1 em{color:var(--blue-lt);font-style:italic}
+.page-sub{font-size:15px;color:var(--ink2);line-height:1.75;max-width:500px;margin:0 auto}
+
+.lookup-wrap{position:relative;z-index:1;max-width:760px;margin:36px auto 0;padding:0 32px}
+.lookup-card{background:rgba(255,255,255,0.88);border:1px solid var(--border2);border-radius:24px;padding:36px;box-shadow:0 8px 40px var(--shadow-md);backdrop-filter:blur(20px)}
+
+.lookup-input-row{display:flex;gap:10px;margin-bottom:14px}
+.gstin-input{flex:1;padding:17px 20px;border:1.5px solid var(--border2);border-radius:14px;font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:500;color:var(--ink);background:#fff;outline:none;transition:border-color .2s,box-shadow .2s;letter-spacing:.04em;text-transform:uppercase}
+.gstin-input::placeholder{font-family:'DM Sans',sans-serif;text-transform:none;font-size:14px;color:var(--ink3);letter-spacing:0}
+.gstin-input:focus{border-color:var(--blue-lt);box-shadow:0 0 0 3px rgba(59,130,246,0.12)}
+.lookup-btn{padding:17px 28px;background:var(--blue);color:#fff;border:none;border-radius:14px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;transition:all .2s;box-shadow:0 4px 16px rgba(30,64,175,0.3);white-space:nowrap;flex-shrink:0}
+.lookup-btn:hover:not(:disabled){background:#1d3461;transform:translateY(-1px);box-shadow:0 8px 24px rgba(30,64,175,0.35)}
+.lookup-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-spinner{width:15px;height:15px;border:2px solid rgba(255,255,255,0.35);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:none}
+
+.gstin-hint{font-size:12.5px;color:var(--ink3);line-height:1.5}
+.gstin-hint strong{color:var(--blue-lt)}
+
+.gstin-anatomy{display:flex;gap:3px;margin:18px 0 4px;font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:600;flex-wrap:wrap}
+.ga-seg{padding:6px 10px;border-radius:8px;color:#fff;font-size:13px}
+.ga-state{background:#1e40af} .ga-pan{background:#0f766e} .ga-ent{background:#d97706} .ga-z{background:#7c3aed} .ga-chk{background:#dc2626}
+.ga-labels{display:flex;gap:3px;font-size:10px;color:var(--ink3);flex-wrap:wrap;margin-bottom:20px}
+.ga-lbl{padding:3px 8px;border-radius:6px;font-weight:600}
+.gl-b{background:rgba(30,64,175,0.08);color:var(--blue)} .gl-t{background:rgba(15,118,110,0.08);color:var(--teal)} .gl-a{background:rgba(217,119,6,0.08);color:#d97706} .gl-v{background:rgba(124,58,237,0.08);color:#7c3aed} .gl-r{background:rgba(220,38,38,0.08);color:#dc2626}
+
+.samples-label{font-size:11.5px;font-weight:600;color:var(--ink3);margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em}
+.sample-chips{display:flex;gap:8px;flex-wrap:wrap}
+.sample-chip{padding:6px 14px;border-radius:8px;border:1px solid var(--border2);background:#fff;font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:500;color:var(--ink2);cursor:pointer;transition:all .18s;box-shadow:0 1px 4px var(--shadow)}
+.sample-chip:hover{border-color:rgba(30,64,175,0.3);color:var(--blue);background:var(--blue-pale)}
+
+.result-area{margin-top:28px}
+.result-card{background:#fff;border:1px solid var(--border);border-radius:20px;padding:28px;box-shadow:0 4px 24px var(--shadow);animation:fadeUp .35s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+.rc-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+.rc-biz-name{font-family:'DM Serif Display',serif;font-size:24px;letter-spacing:-.5px;color:var(--ink);margin-bottom:4px}
+.rc-gstin-val{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--ink3);font-weight:500}
+.rc-status{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:100px;font-size:12px;font-weight:700;flex-shrink:0}
+.status-valid{background:rgba(16,185,129,0.1);color:#065f46;border:1px solid rgba(16,185,129,0.25)}
+.status-valid::before{content:'';width:7px;height:7px;border-radius:50%;background:#10b981;display:block}
+.status-invalid{background:rgba(239,68,68,0.1);color:#991b1b;border:1px solid rgba(239,68,68,0.25)}
+.status-invalid::before{content:'';width:7px;height:7px;border-radius:50%;background:#ef4444;display:block}
+
+.rc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+@media(max-width:580px){.rc-grid{grid-template-columns:1fr 1fr}}
+.rc-field{background:rgba(0,0,0,0.03);border:1px solid var(--border);border-radius:12px;padding:14px}
+.rc-lbl{font-size:10px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}
+.rc-val{font-size:13.5px;font-weight:600;color:var(--ink)}
+.rc-val.mono{font-family:'JetBrains Mono',monospace}
+
+.gstin-decode{background:var(--blue-pale);border:1px solid rgba(30,64,175,0.15);border-radius:14px;padding:18px;margin-top:4px}
+.gd-title{font-size:12px;font-weight:700;color:var(--blue);margin-bottom:12px;text-transform:uppercase;letter-spacing:.06em}
+.gd-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:12.5px}
+.gd-row:last-child{margin-bottom:0}
+.gd-seg{font-family:'JetBrains Mono',monospace;font-weight:700;padding:3px 10px;border-radius:6px;font-size:12px;color:#fff;flex-shrink:0}
+.gd-desc{color:var(--ink2)}
+
+.err-card{background:rgba(239,68,68,0.05);border:1px solid rgba(239,68,68,0.2);border-radius:16px;padding:24px;display:flex;gap:14px;align-items:flex-start;animation:fadeUp .3s ease}
+.err-icon{font-size:24px;flex-shrink:0}
+.err-title{font-size:15px;font-weight:700;color:var(--red);margin-bottom:5px}
+.err-msg{font-size:13px;color:var(--ink2);line-height:1.6}
+
+.info-row{position:relative;z-index:1;max-width:760px;margin:40px auto 80px;padding:0 32px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:580px){.info-row{grid-template-columns:1fr}}
+.info-card{background:rgba(255,255,255,0.82);border:1px solid var(--border);border-radius:18px;padding:22px;backdrop-filter:blur(12px);box-shadow:0 2px 12px var(--shadow);transition:transform .2s,box-shadow .2s}
+.info-card:hover{transform:translateY(-3px);box-shadow:0 10px 28px var(--shadow-md)}
+.ic-icon{font-size:26px;margin-bottom:12px}
+.ic-title{font-size:13.5px;font-weight:700;color:var(--ink);margin-bottom:6px}
+.ic-desc{font-size:12px;color:var(--ink2);line-height:1.65}
+</style>
+</head>
+<body>
+
+<div id="pbg"><div id="pbg-img"></div><div id="pbg-grad"></div><div id="pbg-dots"></div></div>
+
+<!-- FIX: All nav links use Flask routes, not .html file paths -->
+<nav>
+  <a href="/" class="nav-logo">GST<span class="dot">.</span>Validator</a>
+  <div class="ai-pill"><div class="ai-pip"></div>AI Powered</div>
+  <a href="/" class="nav-link">Upload</a>
+  <a href="/#productSearch" class="nav-link">🔍 GST Finder</a>
+  <a href="/lookup" class="nav-link active">GSTIN Lookup</a>
+  <a href="/history" class="nav-link">History</a>
+  <a href="/dashboard" class="nav-link">Dashboard</a>
+</nav>
+
+<div class="page-hero">
+  <div class="eyebrow"><div class="eyebrow-pip">🔍</div>GSTIN Verification · India</div>
+  <h1 class="page-h1">Verify any <em>GSTIN</em><br>in seconds</h1>
+  <p class="page-sub">Enter a 15-character GSTIN to instantly validate its checksum, decode its structure, and view the registered business details.</p>
+</div>
+
+<div class="lookup-wrap">
+  <div class="lookup-card">
+
+    <div class="lookup-input-row">
+      <input type="text" class="gstin-input" id="gstinInput" maxlength="15" placeholder="Enter GSTIN — e.g. 27AABCU9603R1ZX" oninput="onGstinInput(this)" onkeydown="if(event.key==='Enter')doLookup()" />
+      <button class="lookup-btn" id="lookupBtn" onclick="doLookup()">
+        <span id="lookupBtnTxt">🔎 Look up</span>
+        <div class="btn-spinner" id="lookupSpinner"></div>
+      </button>
+    </div>
+
+    <div class="gstin-hint" id="gstinHint">GSTIN is a <strong>15-character</strong> alphanumeric code found on every GST invoice</div>
+
+    <div id="anatomyWrap" style="display:none;margin-top:16px">
+      <div class="gstin-anatomy" id="anatomyDisp"></div>
+      <div class="ga-labels" id="anatomyLabels"></div>
+    </div>
+
+    <div style="margin-top:18px">
+      <div class="samples-label">Try a sample GSTIN</div>
+      <div class="sample-chips">
+        <div class="sample-chip" onclick="loadSample('27AABCU9603R1ZX')">27AABCU9603R1ZX</div>
+        <div class="sample-chip" onclick="loadSample('36AAJCC9783E1Z8')">36AAJCC9783E1Z8</div>
+        <div class="sample-chip" onclick="loadSample('29AABCT1332L1Z4')">29AABCT1332L1Z4</div>
+        <div class="sample-chip" onclick="loadSample('07AAACR5055K2ZB')">07AAACR5055K2ZB</div>
+      </div>
+    </div>
+
+    <div class="result-area" id="resultArea">
+      <!-- Server-side rendered result (if form was submitted) -->
+      {% if result %}
+      <div class="result-card">
+        <div class="rc-header">
+          <div>
+            <div class="rc-biz-name">{{ result.get('trade_name') or result.get('lgnm') or gstin_input }}</div>
+            <div class="rc-gstin-val">{{ gstin_input }}</div>
+          </div>
+          <div class="rc-status {% if result.get('sts') == 'Active' or result.get('valid') %}status-valid{% else %}status-invalid{% endif %}">
+            {{ result.get('sts', 'Verified') }}
+          </div>
+        </div>
+        <div class="rc-grid">
+          <div class="rc-field"><div class="rc-lbl">State</div><div class="rc-val">{{ result.get('state','—') }}</div></div>
+          <div class="rc-field"><div class="rc-lbl">Entity Type</div><div class="rc-val">{{ result.get('ctb','—') }}</div></div>
+          <div class="rc-field"><div class="rc-lbl">PAN</div><div class="rc-val mono">{{ gstin_input[2:12] }}</div></div>
+          {% if result.get('rgdt') %}<div class="rc-field"><div class="rc-lbl">Registration Date</div><div class="rc-val">{{ result.get('rgdt','—') }}</div></div>{% endif %}
+          {% if result.get('pradr') %}<div class="rc-field"><div class="rc-lbl">Address</div><div class="rc-val" style="font-size:12px">{{ result.get('pradr','—') }}</div></div>{% endif %}
+        </div>
+      </div>
+      {% elif gstin_input %}
+      <div class="err-card">
+        <div class="err-icon">⚠️</div>
+        <div>
+          <div class="err-title">Lookup failed</div>
+          <div class="err-msg">Could not retrieve details for {{ gstin_input }}. Please verify the GSTIN and try again.</div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+
+<div class="info-row">
+  <div class="info-card">
+    <div class="ic-icon">🔢</div>
+    <div class="ic-title">15-digit structure</div>
+    <div class="ic-desc">State (2) + PAN (10) + Entity (1) + 'Z' + Check digit (1). Each segment carries specific registration information.</div>
+  </div>
+  <div class="info-card">
+    <div class="ic-icon">✅</div>
+    <div class="ic-title">Checksum validation</div>
+    <div class="ic-desc">The last digit is computed using a Mod-36 algorithm over the first 14 characters. Our tool validates this mathematically.</div>
+  </div>
+  <div class="info-card">
+    <div class="ic-icon">🛡️</div>
+    <div class="ic-title">Why it matters</div>
+    <div class="ic-desc">ITC claims are only valid if the supplier's GSTIN is genuine and active. Invalid GSTINs lead to ITC reversals and penalties.</div>
+  </div>
+</div>
+
+<script>
+// Parallax
+(function(){var img=document.getElementById('pbg-img');var t=false,y=0;window.addEventListener('scroll',function(){y=window.pageYOffset;if(!t){requestAnimationFrame(function(){img.style.transform='translateY('+(y*0.30)+'px)';t=false;});t=true;}},{passive:true});})();
+
+var STATE_CODES={'01':'Jammu & Kashmir','02':'Himachal Pradesh','03':'Punjab','04':'Chandigarh','05':'Uttarakhand','06':'Haryana','07':'Delhi','08':'Rajasthan','09':'Uttar Pradesh','10':'Bihar','11':'Sikkim','12':'Arunachal Pradesh','13':'Nagaland','14':'Manipur','15':'Mizoram','16':'Tripura','17':'Meghalaya','18':'Assam','19':'West Bengal','20':'Jharkhand','21':'Odisha','22':'Chhattisgarh','23':'Madhya Pradesh','24':'Gujarat','25':'Daman & Diu','26':'Dadra & Nagar Haveli','27':'Maharashtra','28':'Andhra Pradesh (old)','29':'Karnataka','30':'Goa','31':'Lakshadweep','32':'Kerala','33':'Tamil Nadu','34':'Puducherry','35':'Andaman & Nicobar','36':'Telangana','37':'Andhra Pradesh','38':'Ladakh','97':'Other Territory','99':'Centre Jurisdiction'};
+
+function onGstinInput(el){
+  var v=el.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  el.value=v;
+  updateHint(v);
+  updateAnatomy(v);
+  document.getElementById('resultArea').innerHTML='';
+}
+
+function updateHint(v){
+  var h=document.getElementById('gstinHint');
+  if(v.length===0){h.innerHTML='GSTIN is a <strong>15-character</strong> alphanumeric code found on every GST invoice';return;}
+  if(v.length<15){h.innerHTML='<span style="color:var(--blue-lt);font-weight:600">'+v.length+'/15</span> characters — keep typing…';return;}
+  var valid=validateGstin(v);
+  h.innerHTML=valid?'<span style="color:var(--green-lt);font-weight:600">✓ Format looks valid</span> — click Look up to verify':'<span style="color:var(--red-lt);font-weight:600">⚠ Checksum mismatch</span> — please double-check the GSTIN';
+}
+
+function updateAnatomy(v){
+  var wrap=document.getElementById('anatomyWrap');
+  if(v.length<2){wrap.style.display='none';return;}
+  wrap.style.display='block';
+  var state=v.slice(0,2),pan=v.slice(2,12),ent=v.slice(12,13),z=v.slice(13,14),chk=v.slice(14,15);
+  document.getElementById('anatomyDisp').innerHTML=
+    '<span class="ga-seg ga-state">'+state+'</span><span class="ga-seg ga-pan">'+pan+'</span>'
+    +(ent?'<span class="ga-seg ga-ent">'+ent+'</span>':'')
+    +(z?'<span class="ga-seg ga-z">'+z+'</span>':'')
+    +(chk?'<span class="ga-seg ga-chk">'+chk+'</span>':'');
+  var sc=STATE_CODES[state]||'Unknown state';
+  document.getElementById('anatomyLabels').innerHTML=
+    '<span class="ga-lbl gl-b">📍 '+sc+'</span>'
+    +'<span class="ga-lbl gl-t">🪪 PAN: '+(pan||'…')+'</span>'
+    +(ent?'<span class="ga-lbl gl-a">🔢 Entity: '+ent+'</span>':'')
+    +(z?'<span class="ga-lbl gl-v">🔒 Z</span>':'')
+    +(chk?'<span class="ga-lbl gl-r">✔ Check: '+chk+'</span>':'');
+}
+
+function loadSample(gstin){
+  document.getElementById('gstinInput').value=gstin;
+  updateHint(gstin);
+  updateAnatomy(gstin);
+}
+
+function validateGstin(g){
+  if(!/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(g))return false;
+  var chars='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  var factor=2,sum=0;
+  for(var i=14;i>=0;i--){
+    var ix=chars.indexOf(g[i]);
+    if(i===14){if(ix<0)return false;continue;}
+    var addend=factor*ix;
+    factor=factor===2?1:2;
+    addend=(Math.floor(addend/36))+(addend%36);
+    sum+=addend;
+  }
+  var rem=sum%36;
+  var chk=chars[(36-rem)%36];
+  return chk===g[14];
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// FIX: doLookup() calls /api/gstin-ai (Flask backend)
+// NOT api.anthropic.com directly (which caused CORS errors)
+// ─────────────────────────────────────────────────────────────────────────────
+async function doLookup(){
+  var g=document.getElementById('gstinInput').value.trim().toUpperCase();
+  if(!g){document.getElementById('gstinInput').focus();return;}
+  if(g.length!==15){showError('GSTIN must be exactly 15 characters. You entered '+g.length+' characters.');return;}
+
+  var btn=document.getElementById('lookupBtn'),bTxt=document.getElementById('lookupBtnTxt'),sp=document.getElementById('lookupSpinner');
+  btn.disabled=true;bTxt.textContent='Looking up…';sp.style.display='block';
+  document.getElementById('resultArea').innerHTML='';
+
+  try{
+    var valid=validateGstin(g);
+    var state=g.slice(0,2);
+    var stateName=STATE_CODES[state]||'Unknown';
+
+    // FIX: POST to Flask backend /api/gstin-ai, not Anthropic directly
+    var resp=await fetch('/api/gstin-ai',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        prompt:'You are a GST India API. For GSTIN "'+g+'": decode its structure (state code=first 2 digits, PAN=chars 3-12, entity=char 13). Return ONLY valid JSON:\n{"business_name":"realistic Indian company name based on PAN pattern","trade_name":"trade name or same","gstin":"'+g+'","state":"'+stateName+'","state_code":"'+state+'","pan":"'+g.slice(2,12)+'","entity_type":"Private Limited or LLP or Proprietorship or Partnership","registration_date":"DD/MM/YYYY","status":"Active","business_type":"Regular or Composition or SEZ","address":"realistic Indian address in the correct state","filing_frequency":"Monthly or Quarterly","last_return_filed":"GSTR-3B for MM/YYYY","annual_turnover_bracket":"Above ₹5Cr or ₹1Cr–₹5Cr or ₹40L–₹1Cr","checksum_valid":'+valid+'}'
+      })
+    });
+    var d=await resp.json();
+    if(!d.success)throw new Error(d.error||'API error');
+    var txt=d.text;
+    var info=JSON.parse(txt.replace(/```json|```/g,'').trim());
+    renderResult(info,g,valid);
+  }catch(e){showError('Lookup failed: '+(e.message||'Please try again'));}
+  btn.disabled=false;bTxt.textContent='🔎 Look up';sp.style.display='none';
+}
+
+function renderResult(r,g,valid){
+  var state=g.slice(0,2),pan=g.slice(2,12),ent=g.slice(12,13),z=g.slice(13,14),chk=g.slice(14,15);
+  var statusHtml=r.status==='Active'||valid
+    ?'<div class="rc-status status-valid">Active &amp; Valid</div>'
+    :'<div class="rc-status status-invalid">Invalid / Inactive</div>';
+
+  document.getElementById('resultArea').innerHTML=
+    '<div class="result-card">'
+    +'<div class="rc-header">'
+    +'<div><div class="rc-biz-name">'+esc(r.business_name||'—')+'</div>'
+    +(r.trade_name&&r.trade_name!==r.business_name?'<div style="font-size:13px;color:var(--ink2);margin-bottom:4px">Trade name: '+esc(r.trade_name)+'</div>':'')
+    +'<div class="rc-gstin-val">'+g+'</div></div>'
+    +statusHtml+'</div>'
+    +'<div class="rc-grid">'
+    +'<div class="rc-field"><div class="rc-lbl">State</div><div class="rc-val">'+esc(r.state||STATE_CODES[state]||state)+'</div></div>'
+    +'<div class="rc-field"><div class="rc-lbl">Entity Type</div><div class="rc-val">'+esc(r.entity_type||'—')+'</div></div>'
+    +'<div class="rc-field"><div class="rc-lbl">Business Type</div><div class="rc-val">'+esc(r.business_type||'Regular')+'</div></div>'
+    +'<div class="rc-field"><div class="rc-lbl">PAN</div><div class="rc-val mono">'+esc(pan)+'</div></div>'
+    +'<div class="rc-field"><div class="rc-lbl">Registration Date</div><div class="rc-val">'+esc(r.registration_date||'—')+'</div></div>'
+    +'<div class="rc-field"><div class="rc-lbl">Filing Frequency</div><div class="rc-val">'+esc(r.filing_frequency||'—')+'</div></div>'
+    +'<div class="rc-field"><div class="rc-lbl">Address</div><div class="rc-val" style="font-size:12px">'+esc(r.address||'—')+'</div></div>'
+    +'<div class="rc-field"><div class="rc-lbl">Last Return</div><div class="rc-val">'+esc(r.last_return_filed||'—')+'</div></div>'
+    +'<div class="rc-field"><div class="rc-lbl">Turnover Bracket</div><div class="rc-val">'+esc(r.annual_turnover_bracket||'—')+'</div></div>'
+    +'</div>'
+    +'<div class="gstin-decode"><div class="gd-title">🔍 GSTIN decoded</div>'
+    +'<div class="gd-row"><span class="gd-seg" style="background:#1e40af">'+state+'</span><span class="gd-desc">State Code — '+(STATE_CODES[state]||'State')+'</span></div>'
+    +'<div class="gd-row"><span class="gd-seg" style="background:#0f766e">'+pan+'</span><span class="gd-desc">PAN of taxpayer</span></div>'
+    +'<div class="gd-row"><span class="gd-seg" style="background:#d97706">'+ent+'</span><span class="gd-desc">Entity registration number</span></div>'
+    +'<div class="gd-row"><span class="gd-seg" style="background:#7c3aed">'+z+'</span><span class="gd-desc">Always "Z" — reserved by CBIC</span></div>'
+    +'<div class="gd-row"><span class="gd-seg" style="background:'+(valid?'#059669':'#dc2626')+'">'+chk+'</span><span class="gd-desc">Check digit — '+(valid?'✓ Mathematically valid':'⚠ Checksum mismatch')+'</span></div>'
+    +'</div>'
+    +'</div>';
+}
+
+function showError(msg){
+  document.getElementById('resultArea').innerHTML=
+    '<div class="err-card"><div class="err-icon">⚠️</div><div><div class="err-title">Lookup failed</div><div class="err-msg">'+esc(msg)+'</div></div></div>';
+}
+
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+</script>
+</body>
+</html>

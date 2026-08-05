@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GST Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root { --bg:#0a0a0f; --surface:#111118; --surface2:#18181f; --border:rgba(255,255,255,0.07); --border2:rgba(255,255,255,0.14); --accent:#6c63ff; --text:#f0f0f8; --muted:#6b6b80; --success:#2dd4a0; --danger:#ff6584; --warn:#f4c430; }
+        body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; padding:28px 20px; }
+        body::before { content:''; position:fixed; inset:0; background-image:linear-gradient(rgba(108,99,255,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(108,99,255,0.02) 1px,transparent 1px); background-size:40px 40px; pointer-events:none; z-index:0; }
+        .container { position:relative; z-index:1; max-width:900px; margin:0 auto; }
+        nav { display:flex; gap:8px; margin-bottom:32px; flex-wrap:wrap; }
+        .nav-btn { padding:8px 16px; border-radius:8px; font-size:13px; font-weight:500; cursor:pointer; border:1px solid var(--border2); background:var(--surface2); color:var(--muted); text-decoration:none; transition:all 0.15s; }
+        .nav-btn:hover,.nav-btn.active { background:var(--accent); color:white; border-color:var(--accent); }
+        h1 { font-family:'Syne',sans-serif; font-size:28px; font-weight:800; margin-bottom:6px; letter-spacing:-0.5px; }
+        .sub { color:var(--muted); font-size:14px; margin-bottom:28px; }
+        .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:20px; }
+        .stat { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:18px 20px; }
+        .stat-label { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:8px; }
+        .stat-value { font-family:'Syne',sans-serif; font-size:24px; font-weight:700; letter-spacing:-0.5px; }
+        .stat-sub { font-size:11px; color:var(--muted); margin-top:4px; }
+        .charts { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+        @media(max-width:600px){ .charts { grid-template-columns:1fr; } }
+        .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:22px; }
+        .card-title { font-family:'Syne',sans-serif; font-size:15px; font-weight:700; margin-bottom:16px; }
+        .gstin-bar { display:flex; gap:0; border-radius:8px; overflow:hidden; height:12px; margin-top:12px; }
+        .bar-valid { background:var(--success); transition:width 0.6s; }
+        .bar-invalid { background:var(--danger); transition:width 0.6s; }
+        .bar-legend { display:flex; gap:16px; margin-top:10px; }
+        .leg { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--muted); }
+        .leg-dot { width:8px; height:8px; border-radius:50%; }
+        .empty-state { text-align:center; padding:60px; color:var(--muted); }
+    </style>
+</head>
+<body>
+<div class="container">
+    <nav>
+        <a href="/" class="nav-btn">Upload Invoice</a>
+        <a href="/lookup" class="nav-btn">GSTIN Lookup</a>
+        <a href="/history" class="nav-btn">History</a>
+        <a href="/dashboard" class="nav-btn active">Dashboard</a>
+    </nav>
+    <h1>GST Dashboard</h1>
+    <p class="sub">Analytics across all scanned invoices</p>
+
+    {% if stats.total_invoices and stats.total_invoices > 0 %}
+
+    <div class="stats">
+        <div class="stat">
+            <div class="stat-label">Total invoices</div>
+            <div class="stat-value">{{ stats.total_invoices }}</div>
+            <div class="stat-sub">Scanned with Claude AI</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">Total amount</div>
+            <div class="stat-value">₹{{ "%.0f"|format(stats.total_amount or 0) }}</div>
+            <div class="stat-sub">Across all invoices</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">Total GST paid</div>
+            <div class="stat-value">₹{{ "%.0f"|format(stats.total_gst or 0) }}</div>
+            <div class="stat-sub">Tax collected</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">Avg invoice</div>
+            <div class="stat-value">₹{{ "%.0f"|format(stats.avg_amount or 0) }}</div>
+            <div class="stat-sub">Per invoice</div>
+        </div>
+    </div>
+
+    <div class="charts">
+        <div class="card">
+            <div class="card-title">Monthly trend</div>
+            <canvas id="trendChart" height="200"></canvas>
+        </div>
+        <div class="card">
+            <div class="card-title">GSTIN validity</div>
+            <canvas id="gstinChart" height="160"></canvas>
+            {% set total = (stats.valid_count or 0) + (stats.invalid_count or 0) %}
+            {% if total > 0 %}
+            <div class="gstin-bar">
+                <div class="bar-valid" style="width:{{ ((stats.valid_count or 0) / total * 100)|int }}%"></div>
+                <div class="bar-invalid" style="width:{{ ((stats.invalid_count or 0) / total * 100)|int }}%"></div>
+            </div>
+            <div class="bar-legend">
+                <div class="leg"><div class="leg-dot" style="background:var(--success)"></div>Valid ({{ stats.valid_count or 0 }})</div>
+                <div class="leg"><div class="leg-dot" style="background:var(--danger)"></div>Invalid ({{ stats.invalid_count or 0 }})</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">Monthly GST summary</div>
+        <canvas id="monthlyBar" height="120"></canvas>
+    </div>
+
+    <script>
+    var monthly = {{ monthly | tojson }};
+    var labels = monthly.map(function(m){ return m.month; }).reverse();
+    var totals = monthly.map(function(m){ return parseFloat((m.total||0).toFixed(2)); }).reverse();
+    var taxes  = monthly.map(function(m){ return parseFloat((m.tax||0).toFixed(2)); }).reverse();
+
+    new Chart(document.getElementById('trendChart'), {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Invoice total (₹)',
+                data: totals,
+                borderColor: '#6c63ff',
+                backgroundColor: 'rgba(108,99,255,0.08)',
+                fill: true,
+                tension: 0.4,
+                pointRadius: 4,
+                pointBackgroundColor: '#6c63ff'
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { ticks: { color: '#6b6b80' }, grid: { color: 'rgba(255,255,255,0.04)' } },
+                y: { ticks: { color: '#6b6b80', callback: function(v){ return '₹'+v; } }, grid: { color: 'rgba(255,255,255,0.04)' } }
+            }
+        }
+    });
+
+    new Chart(document.getElementById('gstinChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Valid', 'Invalid'],
+            datasets: [{
+                data: [{{ stats.valid_count or 0 }}, {{ stats.invalid_count or 0 }}],
+                backgroundColor: ['#2dd4a0', '#ff6584'],
+                borderWidth: 2,
+                borderColor: '#111118'
+            }]
+        },
+        options: {
+            cutout: '65%',
+            plugins: { legend: { display: false } }
+        }
+    });
+
+    new Chart(document.getElementById('monthlyBar'), {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [
+                { label: 'Total (₹)', data: totals, backgroundColor: 'rgba(108,99,255,0.6)', borderRadius: 6 },
+                { label: 'GST (₹)', data: taxes, backgroundColor: 'rgba(45,212,160,0.6)', borderRadius: 6 }
+            ]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { labels: { color: '#6b6b80', font: { size: 11 } } } },
+            scales: {
+                x: { ticks: { color: '#6b6b80' }, grid: { color: 'rgba(255,255,255,0.04)' } },
+                y: { ticks: { color: '#6b6b80', callback: function(v){ return '₹'+v; } }, grid: { color: 'rgba(255,255,255,0.04)' } }
+            }
+        }
+    });
+    </script>
+
+    {% else %}
+    <div class="empty-state">
+        <div style="font-size:48px">📊</div>
+        <p style="margin-top:12px">No data yet. <a href="/" style="color:var(--accent)">Scan some invoices</a> to see your dashboard.</p>
+    </div>
+    {% endif %}
+</div>
+</body>
+</html>

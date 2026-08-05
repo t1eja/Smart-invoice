@@ -1,0 +1,54 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# GST Invoice Validator — Local AI Edition
+# requirements.txt
+# ──────────────────────────────────────────────────────────────────────────────
+# Install core (always required):
+#   pip install -r requirements.txt
+#
+# Then pick ONE OCR backend (see section below).
+# ──────────────────────────────────────────────────────────────────────────────
+
+# Core web framework
+flask>=2.3.0
+pillow>=10.0.0
+python-dotenv>=1.0.0
+
+# ──────────────────────────────────────────────────────────────────────────────
+# OCR BACKENDS — pick ONE of the following three options:
+# ──────────────────────────────────────────────────────────────────────────────
+
+# OPTION A — Tesseract (RECOMMENDED: fastest, best for documents)
+# 1. Install system package first:
+#    Ubuntu/Debian:  sudo apt install tesseract-ocr
+#    macOS:          brew install tesseract
+#    Windows:        https://github.com/UB-Mannheim/tesseract/wiki
+# 2. Then:
+#    pip install pytesseract
+pytesseract>=0.3.10
+
+# OPTION B — TrOCR (Microsoft transformer model, no system install needed)
+# Works on CPU but slower (~5-10s per page). Downloads ~400MB model on first run.
+# pip install transformers>=4.35.0 torch>=2.0.0 torchvision>=0.15.0
+
+# OPTION C — EasyOCR (easiest setup, supports 80+ languages)
+# pip install easyocr>=1.7.0
+# (Downloads ~200MB model on first run. GPU optional but much faster.)
+
+# ──────────────────────────────────────────────────────────────────────────────
+# OPTIONAL ENHANCEMENTS
+# ──────────────────────────────────────────────────────────────────────────────
+
+# Better NER for seller/buyer name extraction:
+# pip install spacy && python -m spacy download en_core_web_sm
+
+# Image pre-processing for better OCR accuracy:
+# pip install opencv-python-headless>=4.8.0
+
+# PDF invoice support (extract text directly, skip OCR):
+# pip install pdfplumber>=0.10.0
+
+# Database (already in stdlib but upgrade for better performance):
+# (SQLite is used by default — no extra package needed)
+
+# HTTP requests (only needed if you use Unsplash image search):
+requests>=2.31.0

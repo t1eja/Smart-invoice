@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GST Invoice Validator · AI Powered India Compliance</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --cream:#faf8f3;--white:#ffffff;
+  --surface:rgba(255,255,255,0.86);
+  --border:rgba(0,0,0,0.07);--border2:rgba(0,0,0,0.12);
+  --shadow:rgba(0,0,0,0.07);--shadow-md:rgba(0,0,0,0.13);
+  --ink:#18120a;--ink2:#4a4035;--ink3:#8a7e75;
+  --blue:#1e40af;--blue-lt:#3b82f6;--blue-pale:rgba(30,64,175,0.08);
+  --teal:#0f766e;--teal-lt:#14b8a6;--teal-pale:rgba(15,118,110,0.08);
+  --amber:#b45309;--amber-lt:#f59e0b;--amber-pale:rgba(180,83,9,0.08);
+  --red:#991b1b;--red-lt:#ef4444;--red-pale:rgba(153,27,27,0.08);
+  --violet:#5b21b6;--violet-lt:#8b5cf6;--violet-pale:rgba(91,33,182,0.08);
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;overflow-x:hidden}
+#pbg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+#pbg-img{position:absolute;top:-25%;left:-5%;right:-5%;bottom:-25%;background:url('https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=1920&q=85&auto=format&fit=crop') center 35%/cover no-repeat;will-change:transform;filter:saturate(0.12) brightness(1.18) contrast(1.04)}
+#pbg-grad{position:absolute;inset:0;background:linear-gradient(to right,rgba(250,248,243,0.97) 0%,rgba(250,248,243,0.84) 45%,rgba(250,248,243,0.80) 70%,rgba(250,248,243,0.94) 100%),linear-gradient(to bottom,rgba(250,248,243,0.72) 0%,rgba(250,248,243,0.42) 40%,rgba(250,248,243,0.42) 70%,rgba(250,248,243,0.88) 100%)}
+#pbg-dots{position:absolute;inset:0;background-image:radial-gradient(rgba(30,64,175,0.07) 1.2px,transparent 1.2px);background-size:26px 26px;opacity:.5}
+.nav{position:sticky;top:0;z-index:200;display:flex;align-items:center;gap:4px;padding:0 36px;height:62px;background:rgba(250,248,243,0.90);backdrop-filter:blur(28px) saturate(1.6);border-bottom:1px solid var(--border2);box-shadow:0 1px 24px rgba(0,0,0,0.06)}
+.nav-logo{font-family:'DM Serif Display',serif;font-size:21px;color:var(--ink);margin-right:auto;letter-spacing:-0.5px}
+.nav-logo .dot{color:var(--blue-lt);font-style:italic}
+.ai-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 7px;background:var(--blue-pale);border:1px solid rgba(30,64,175,0.2);border-radius:100px;font-size:10.5px;font-weight:700;color:var(--blue);letter-spacing:.07em;text-transform:uppercase;margin-right:14px}
+.ai-pip{width:7px;height:7px;border-radius:50%;background:var(--blue-lt);animation:pip 2s ease-in-out infinite}
+@keyframes pip{0%,100%{box-shadow:0 0 0 0 rgba(59,130,246,.4)}50%{box-shadow:0 0 0 7px rgba(59,130,246,0)}}
+.nav-link{padding:7px 14px;border-radius:8px;font-size:13px;font-weight:500;border:1px solid transparent;color:var(--ink3);text-decoration:none;transition:all .18s}
+.nav-link:hover{color:var(--ink);background:rgba(0,0,0,0.04);border-color:var(--border2)}
+.nav-link.active{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 4px 14px rgba(30,64,175,.30)}
+.site-wrap{position:relative;z-index:1}
+.hero{max-width:1160px;margin:0 auto;padding:70px 36px 60px;display:grid;grid-template-columns:1fr 430px;gap:56px;align-items:start}
+@media(max-width:900px){.hero{grid-template-columns:1fr;padding:40px 20px}.hero-right{order:-1}}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;padding:6px 14px 6px 8px;background:var(--blue-pale);border:1px solid rgba(30,64,175,.18);border-radius:100px;font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--blue);margin-bottom:28px}
+.eyebrow-pip{width:26px;height:26px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;animation:pip 2.2s ease-in-out infinite}
+.hero-h1{font-family:'DM Serif Display',serif;font-size:clamp(40px,5.2vw,66px);line-height:1.05;letter-spacing:-2px;margin-bottom:22px;color:var(--ink)}
+.hero-h1 em{color:var(--blue-lt);font-style:italic}
+.hero-h1 .gld{color:var(--amber-lt)}
+.hero-sub{font-size:15.5px;color:var(--ink2);line-height:1.80;margin-bottom:30px;max-width:490px}
+.stat-chips{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:32px}
+.stat-chip{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;background:rgba(255,255,255,.80);border:1px solid var(--border2);border-radius:100px;font-size:12px;font-weight:600;color:var(--ink2);backdrop-filter:blur(8px);box-shadow:0 2px 8px var(--shadow)}
+.sc-num{font-size:15px;font-weight:700;color:var(--ink);font-family:'JetBrains Mono',monospace}
+.sc-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.sd-blue{background:var(--blue-lt)}.sd-teal{background:var(--teal-lt)}.sd-amber{background:var(--amber-lt)}
+.upload-card{background:var(--surface);border:1px solid var(--border2);border-radius:24px;overflow:hidden;box-shadow:0 8px 44px var(--shadow-md),0 1px 0 rgba(255,255,255,.9) inset;backdrop-filter:blur(22px)}
+.tab-bar{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--border);background:rgba(0,0,0,.025)}
+.tab-btn{padding:16px;background:none;border:none;border-bottom:2.5px solid transparent;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;color:var(--ink3);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .2s}
+.tab-btn.active{color:var(--blue);border-bottom-color:var(--blue);background:rgba(30,64,175,.04)}
+.tab-btn:hover:not(.active){color:var(--ink2);background:rgba(0,0,0,.03)}
+.tab-panel{display:none;padding:26px}.tab-panel.active{display:block}
+.drop-zone{position:relative;border:1.5px dashed rgba(30,64,175,.22);border-radius:16px;padding:46px 20px;text-align:center;cursor:pointer;background:rgba(30,64,175,.025);transition:all .22s}
+.drop-zone:hover,.drop-zone.dragover{border-color:var(--blue-lt);background:rgba(30,64,175,.055);box-shadow:0 0 0 4px rgba(30,64,175,.08)}
+.drop-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.dz-icon{width:62px;height:62px;margin:0 auto 18px;background:var(--blue-pale);border:1px solid rgba(30,64,175,.18);border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:28px}
+.dz-title{font-size:15px;font-weight:700;margin-bottom:5px;color:var(--ink)}
+.dz-sub{font-size:12px;color:var(--ink3)}.dz-sub span{color:var(--blue-lt);font-weight:600}
+.preview{display:none;margin-top:14px;background:var(--blue-pale);border:1px solid rgba(30,64,175,.14);border-radius:12px;padding:13px;align-items:center;gap:13px}
+.preview.show{display:flex}
+.preview img{width:54px;height:54px;object-fit:cover;border-radius:10px;flex-shrink:0;border:1px solid var(--border2)}
+.preview-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.preview-size{font-size:11px;color:var(--ink3);margin-top:2px}
+.remove-btn{background:none;border:none;color:var(--ink3);font-size:20px;cursor:pointer;flex-shrink:0;padding:4px 8px;border-radius:6px;transition:color .15s}
+.remove-btn:hover{color:var(--red-lt)}
+.progress{display:none;margin-top:13px}.progress.show{display:block}
+.prog-track{height:4px;background:rgba(0,0,0,.06);border-radius:4px;overflow:hidden}
+.prog-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--blue),var(--teal-lt));border-radius:4px;transition:width .5s ease}
+.prog-label{font-size:11px;color:var(--ink3);margin-top:7px}
+.submit-btn{margin-top:18px;width:100%;padding:15px;border-radius:12px;background:var(--blue);color:#fff;border:none;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .2s;box-shadow:0 4px 18px rgba(30,64,175,.32)}
+.submit-btn:hover:not(:disabled){background:#1d3a6e;transform:translateY(-1px);box-shadow:0 8px 26px rgba(30,64,175,.38)}
+.submit-btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.spinner{display:none;width:15px;height:15px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.feat-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.feat{background:rgba(0,0,0,.028);border:1px solid var(--border);border-radius:12px;padding:12px 10px;text-align:center}
+.feat-icon{font-size:18px;margin-bottom:5px}.feat-text{font-size:11px;color:var(--ink3);line-height:1.45;font-weight:500}
+.cam-area{background:rgba(0,0,0,.04);border:1px solid var(--border2);border-radius:16px;overflow:hidden;min-height:240px;position:relative}
+.cam-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 20px;text-align:center;min-height:240px}
+.cam-placeholder .ci{font-size:44px;margin-bottom:12px;opacity:.38}
+.cam-placeholder p{font-size:13px;color:var(--ink3);line-height:1.6}
+#camVid{width:100%;display:none;background:#000;max-height:320px;object-fit:cover}
+#camCvs{display:none}
+.scan-frame{position:absolute;inset:14px;border:2px solid rgba(30,64,175,.35);border-radius:10px;pointer-events:none;display:none}
+.scan-frame.on{display:block}
+.scan-frame::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--blue-lt),transparent);animation:scan 2.6s ease-in-out infinite}
+@keyframes scan{0%{top:0;opacity:1}100%{top:100%;opacity:0}}
+.sf-c{position:absolute;width:18px;height:18px;border-color:var(--blue);border-style:solid}
+.sf-tl{top:-2px;left:-2px;border-width:3px 0 0 3px;border-radius:3px 0 0 0}.sf-tr{top:-2px;right:-2px;border-width:3px 3px 0 0;border-radius:0 3px 0 0}
+.sf-bl{bottom:-2px;left:-2px;border-width:0 0 3px 3px;border-radius:0 0 0 3px}.sf-br{bottom:-2px;right:-2px;border-width:0 3px 3px 0;border-radius:0 0 3px 0}
+.live-badge{position:absolute;top:10px;left:10px;background:rgba(220,0,0,.82);padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;color:#fff;display:none;align-items:center;gap:5px}
+.live-badge.on{display:flex}
+.live-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:#fff;animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.cam-controls{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap}
+.btn{padding:10px 18px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer;border:none;display:inline-flex;align-items:center;gap:6px;transition:all .18s}
+.btn-ghost{background:rgba(0,0,0,.04);color:var(--ink2);border:1px solid var(--border2)}.btn-ghost:hover{color:var(--ink);border-color:rgba(30,64,175,.25)}
+.btn-accent{background:var(--blue);color:#fff;box-shadow:0 3px 10px rgba(30,64,175,.28)}.btn-accent:hover{background:#1d3a6e;transform:translateY(-1px)}
+.btn-red{background:var(--red-pale);color:var(--red-lt);border:1px solid rgba(239,68,68,.2)}
+.btn-teal{background:var(--teal-pale);color:var(--teal);border:1px solid rgba(15,118,110,.2)}
+.cap-prev{display:none;margin-top:13px;background:var(--teal-pale);border:1px solid rgba(15,118,110,.2);border-radius:12px;padding:13px;align-items:center;gap:13px}
+.cap-prev.show{display:flex}
+.cap-prev img{width:56px;height:56px;object-fit:cover;border-radius:9px;flex-shrink:0}
+.cap-lbl{font-size:13px;font-weight:600;color:var(--teal);margin-bottom:2px}.cap-sub{font-size:11px;color:var(--ink3)}
+.ai-bar{display:none;align-items:center;gap:9px;padding:11px 13px;margin-top:11px;background:var(--blue-pale);border:1px solid rgba(30,64,175,.15);border-radius:10px}
+.ai-bar.on{display:flex}
+.ai-dots{display:flex;gap:4px}
+.ai-dots span{width:5px;height:5px;border-radius:50%;background:var(--blue-lt);display:block;animation:bd 1.2s ease-in-out infinite}
+.ai-dots span:nth-child(2){animation-delay:.2s}.ai-dots span:nth-child(3){animation-delay:.4s}
+@keyframes bd{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+.ai-bar-text{font-size:12.5px;color:var(--blue);font-weight:600}
+.cam-res{display:none;margin-top:13px;background:var(--teal-pale);border:1px solid rgba(15,118,110,.18);border-radius:14px;padding:18px}
+.cam-res.show{display:block}
+.cr-head{display:flex;align-items:center;gap:8px;margin-bottom:14px}.cr-title{font-size:14px;font-weight:700;color:var(--teal)}
+.cr-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cr-item{background:rgba(255,255,255,.75);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.cr-lbl{font-size:9.5px;color:var(--ink3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px;font-weight:600}
+.cr-val{font-size:13px;font-weight:600;font-family:'JetBrains Mono',monospace;color:var(--ink)}
+.cr-val.green{color:var(--teal)}.cr-val.gold{color:var(--amber-lt)}
+.cr-sum{font-size:12px;color:var(--ink2);line-height:1.7;margin-top:12px;padding:12px 14px;background:rgba(255,255,255,.7);border-radius:10px;border-left:3px solid var(--teal-lt)}
+.cam-err{display:none;margin-top:11px;padding:12px 14px;background:var(--red-pale);border:1px solid rgba(239,68,68,.18);border-radius:10px;font-size:12px;color:var(--red)}
+.cam-err.on{display:block}
+.illus-card{background:var(--surface);border:1px solid var(--border2);border-radius:24px;overflow:hidden;box-shadow:0 10px 50px var(--shadow-md),0 1px 0 rgba(255,255,255,.9) inset;backdrop-filter:blur(22px);position:sticky;top:80px}
+.illus-chrome{padding:15px 20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border)}
+.illus-dots{display:flex;gap:6px}.illus-dots span{width:10px;height:10px;border-radius:50%}
+.illus-dots span:nth-child(1){background:#ff5f57}.illus-dots span:nth-child(2){background:#febc2e}.illus-dots span:nth-child(3){background:#28c840}
+.illus-bar{flex:1;background:rgba(0,0,0,.04);border-radius:6px;padding:5px 12px;font-size:11px;color:var(--ink3);font-family:'JetBrains Mono',monospace;border:1px solid var(--border)}
+.slab-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:0 18px 18px}
+.slab{border-radius:12px;padding:12px 6px;text-align:center;border:1px solid var(--border);background:rgba(255,255,255,.65);transition:transform .2s,box-shadow .2s;cursor:default}
+.slab:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.10)}
+.slab-pct{font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:600;margin-bottom:4px}
+.slab-lbl{font-size:9px;color:var(--ink3);text-transform:uppercase;letter-spacing:.07em;line-height:1.3;font-weight:600}
+.s0 .slab-pct{color:var(--ink3)}.s5 .slab-pct{color:var(--teal)}.s12 .slab-pct{color:var(--blue-lt)}.s18 .slab-pct{color:var(--amber-lt)}.s28 .slab-pct{color:var(--red-lt)}
+.overlay{display:none;position:fixed;inset:0;background:rgba(250,248,243,.92);z-index:900;flex-direction:column;align-items:center;justify-content:center;gap:18px;backdrop-filter:blur(18px)}
+.overlay.on{display:flex}
+.ov-ring{width:58px;height:58px;border:3px solid rgba(30,64,175,.14);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite}
+.ov-text{font-size:16px;font-weight:700;color:var(--ink)}.ov-sub{font-size:13px;color:var(--ink2)}
+.content{max-width:1160px;margin:0 auto;padding:0 36px 80px}
+@media(max-width:700px){.content{padding:0 20px 60px}}
+.sec-hdr{padding:72px 0 44px;border-bottom:1px solid var(--border2);display:flex;align-items:flex-end;gap:40px;flex-wrap:wrap;margin-bottom:44px}
+.sec-eye{font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin-bottom:10px}
+.sec-ttl{font-family:'DM Serif Display',serif;font-size:clamp(28px,3.5vw,44px);letter-spacing:-1px;line-height:1.12;color:var(--ink)}
+.sec-sub{font-size:14px;color:var(--ink2);line-height:1.78;max-width:390px;flex-shrink:0}
+.how-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border2);border:1px solid var(--border2);border-radius:20px;overflow:hidden;margin-bottom:52px;box-shadow:0 4px 20px var(--shadow)}
+@media(max-width:700px){.how-grid{grid-template-columns:1fr 1fr}}
+.how-step{background:var(--white);padding:28px 22px}
+.how-num{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:var(--blue);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.how-num::after{content:'';flex:1;height:1px;background:rgba(30,64,175,.15)}
+.how-icon{font-size:30px;margin-bottom:12px;display:block}
+.how-title{font-size:14px;font-weight:700;margin-bottom:7px;color:var(--ink)}
+.how-desc{font-size:12.5px;color:var(--ink2);line-height:1.68}
+.how-step:hover{background:#fafbff}
+.kp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:52px}
+@media(max-width:760px){.kp-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:500px){.kp-grid{grid-template-columns:1fr}}
+.kp-card{background:var(--white);border:1px solid var(--border);border-radius:20px;padding:26px;transition:border-color .2s,transform .2s,box-shadow .2s;position:relative;overflow:hidden;box-shadow:0 2px 12px var(--shadow)}
+.kp-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:3px 3px 0 0}
+.kp-card:nth-child(1)::before{background:linear-gradient(90deg,var(--blue-lt),transparent)}
+.kp-card:nth-child(2)::before{background:linear-gradient(90deg,var(--teal-lt),transparent)}
+.kp-card:nth-child(3)::before{background:linear-gradient(90deg,var(--amber-lt),transparent)}
+.kp-card:nth-child(4)::before{background:linear-gradient(90deg,var(--red-lt),transparent)}
+.kp-card:nth-child(5)::before{background:linear-gradient(90deg,var(--violet-lt),transparent)}
+.kp-card:nth-child(6)::before{background:linear-gradient(90deg,var(--teal-lt),transparent)}
+.kp-card:hover{border-color:rgba(30,64,175,.18);transform:translateY(-4px);box-shadow:0 14px 36px var(--shadow-md)}
+.kp-icon{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:16px}
+.ki-blue{background:var(--blue-pale)}.ki-teal{background:var(--teal-pale)}.ki-amber{background:var(--amber-pale)}.ki-red{background:var(--red-pale)}.ki-violet{background:var(--violet-pale)}
+.kp-title{font-size:15px;font-weight:700;margin-bottom:8px;color:var(--ink)}
+.kp-desc{font-size:12.5px;color:var(--ink2);line-height:1.74}
+.kp-tag{display:inline-block;margin-top:13px;padding:3px 11px;border-radius:100px;font-size:10px;font-weight:700;letter-spacing:.06em}
+.t-blue{background:var(--blue-pale);color:var(--blue)}.t-teal{background:var(--teal-pale);color:var(--teal)}.t-amber{background:var(--amber-pale);color:var(--amber)}.t-red{background:var(--red-pale);color:var(--red)}.t-violet{background:var(--violet-pale);color:var(--violet)}
+.info-box{background:var(--white);border:1px solid var(--border);border-radius:22px;padding:36px;margin-bottom:52px;box-shadow:0 4px 20px var(--shadow)}
+.gstin-display{font-family:'JetBrains Mono',monospace;font-size:clamp(18px,3.5vw,28px);font-weight:600;letter-spacing:4px;background:rgba(30,64,175,.04);border:1px solid rgba(30,64,175,.12);border-radius:14px;padding:22px 28px;margin:20px 0 24px;display:flex;align-items:center;flex-wrap:wrap}
+.g-state{color:var(--blue);border-bottom:2.5px solid var(--blue-lt)}.g-pan{color:var(--amber);border-bottom:2.5px solid var(--amber-lt)}.g-ent{color:var(--teal);border-bottom:2.5px solid var(--teal-lt)}.g-z{color:var(--violet);border-bottom:2.5px solid var(--violet-lt)}.g-chk{color:var(--red);border-bottom:2.5px solid var(--red-lt)}
+.gstin-legend{display:flex;gap:10px;flex-wrap:wrap}
+.gl-item{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:600;border:1px solid var(--border)}
+.gl-blue{background:var(--blue-pale);color:var(--blue);border-color:rgba(30,64,175,.15)}.gl-amber{background:var(--amber-pale);color:var(--amber);border-color:rgba(180,83,9,.15)}.gl-teal{background:var(--teal-pale);color:var(--teal);border-color:rgba(15,118,110,.15)}.gl-violet{background:var(--violet-pale);color:var(--violet);border-color:rgba(91,33,182,.15)}.gl-red{background:var(--red-pale);color:var(--red);border-color:rgba(153,27,27,.15)}
+.slabs-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:20px}
+@media(max-width:700px){.slabs-grid{grid-template-columns:1fr 1fr}}
+.slab-card{border-radius:16px;padding:20px 14px;text-align:center;border:1px solid var(--border2);transition:transform .2s,box-shadow .2s}
+.slab-card:hover{transform:translateY(-4px);box-shadow:0 12px 28px var(--shadow-md)}
+.sc-rate{font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:700;margin-bottom:8px}
+.sc-name{font-size:12px;font-weight:700;margin-bottom:6px}.sc-examples{font-size:11px;color:var(--ink3);line-height:1.55}
+.slab0{background:rgba(148,163,184,.08);border-color:rgba(148,163,184,.25)}.slab0 .sc-rate{color:#64748b}
+.slab5{background:var(--teal-pale);border-color:rgba(15,118,110,.2)}.slab5 .sc-rate{color:var(--teal)}
+.slab12{background:var(--blue-pale);border-color:rgba(30,64,175,.18)}.slab12 .sc-rate{color:var(--blue)}
+.slab18{background:var(--amber-pale);border-color:rgba(180,83,9,.18)}.slab18 .sc-rate{color:var(--amber)}
+.slab28{background:var(--red-pale);border-color:rgba(153,27,27,.18)}.slab28 .sc-rate{color:var(--red)}
+.tl-track{display:grid;grid-template-columns:repeat(4,1fr);position:relative;margin-top:28px}
+@media(max-width:640px){.tl-track{grid-template-columns:1fr 1fr;gap:20px}}
+.tl-track::before{content:'';position:absolute;top:20px;left:12%;right:12%;height:2px;background:linear-gradient(90deg,var(--blue-lt),var(--teal-lt));opacity:.28}
+@media(max-width:640px){.tl-track::before{display:none}}
+.tl-item{text-align:center;position:relative}
+.tl-dot{width:40px;height:40px;border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-size:16px;border:2px solid var(--border2);background:rgba(255,255,255,.9);position:relative;z-index:1;box-shadow:0 2px 8px var(--shadow)}
+.tl-year{font-size:11px;font-weight:700;color:var(--blue);margin-bottom:4px;font-family:'JetBrains Mono',monospace}
+.tl-event{font-size:11.5px;color:var(--ink2);line-height:1.55;padding:0 8px}
+.pen-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:16px}
+.pen-table th{background:rgba(30,64,175,.06);padding:10px 14px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--blue);border-bottom:1px solid rgba(30,64,175,.14)}
+.pen-table td{padding:12px 14px;border-bottom:1px solid var(--border);color:var(--ink2);vertical-align:top}
+.pen-table tr:last-child td{border-bottom:none}.pen-table tr:hover td{background:rgba(30,64,175,.025)}
+.pen-badge{display:inline-block;padding:2px 8px;border-radius:6px;font-size:10px;font-weight:700}
+.pb-red{background:var(--red-pale);color:var(--red)}.pb-amber{background:var(--amber-pale);color:var(--amber)}.pb-blue{background:var(--blue-pale);color:var(--blue)}
+.comp-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:52px}
+@media(max-width:640px){.comp-row{grid-template-columns:1fr}}
+.comp-card{background:var(--white);border:1px solid var(--border);border-radius:18px;padding:24px;display:flex;align-items:flex-start;gap:14px;box-shadow:0 2px 12px var(--shadow);transition:transform .2s,box-shadow .2s}
+.comp-card:hover{transform:translateY(-3px);box-shadow:0 10px 28px var(--shadow-md)}
+.comp-icon{font-size:26px;flex-shrink:0;margin-top:2px}
+.comp-title{font-size:14px;font-weight:700;margin-bottom:6px;color:var(--ink)}
+.comp-desc{font-size:12.5px;color:var(--ink2);line-height:1.68}
+.faq-list{display:flex;flex-direction:column;gap:10px;margin-bottom:52px}
+.faq-item{background:var(--white);border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px var(--shadow);transition:box-shadow .2s}
+.faq-item:hover{box-shadow:0 6px 20px var(--shadow-md)}
+.faq-q{width:100%;padding:20px 22px;background:none;border:none;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;color:var(--ink);text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.faq-arrow{font-size:18px;color:var(--ink3);transition:transform .25s;flex-shrink:0}
+.faq-item.open .faq-arrow{transform:rotate(180deg)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .35s ease}
+.faq-item.open .faq-a{max-height:300px}
+.faq-body{padding:0 22px 20px;font-size:13.5px;color:var(--ink2);line-height:1.76;border-top:1px solid var(--border)}
+.faq-body p{padding-top:14px}
+.trust-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:52px}
+@media(max-width:760px){.trust-row{grid-template-columns:1fr 1fr}}
+.trust-card{background:var(--white);border:1px solid var(--border);border-radius:18px;padding:24px 20px;box-shadow:0 2px 12px var(--shadow);transition:transform .2s,box-shadow .2s;text-align:center}
+.trust-card:hover{transform:translateY(-3px);box-shadow:0 10px 28px var(--shadow-md)}
+.trust-icon{font-size:28px;margin-bottom:12px;display:block}
+.trust-title{font-size:14px;font-weight:700;margin-bottom:6px;color:var(--ink)}
+.trust-desc{font-size:12px;color:var(--ink2);line-height:1.68}
+footer{position:relative;z-index:1;text-align:center;padding:36px 20px;font-size:12px;color:var(--ink3);border-top:1px solid var(--border2);background:rgba(255,255,255,.65);backdrop-filter:blur(14px)}
+footer span{color:var(--blue);font-weight:600}
+.divider{width:100%;height:1px;background:linear-gradient(90deg,transparent,var(--border2),transparent);margin:0 0 52px}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .55s ease,transform .55s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+/* GST SEARCH SECTION */
+.gst-search-section{position:relative;z-index:1;background:linear-gradient(180deg,var(--cream) 0%,rgba(240,244,255,0.6) 100%);border-top:1px solid var(--border2)}
+.gst-search-inner{max-width:1100px;margin:0 auto;padding:72px 32px 80px}
+.gs-header{margin-bottom:40px}
+.gs-bar-wrap{margin-bottom:36px}
+.gs-bar{display:flex;align-items:center;gap:0;background:#fff;border:1.5px solid var(--border2);border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.09);transition:border-color .2s,box-shadow .2s}
+.gs-bar:focus-within{border-color:var(--blue-lt);box-shadow:0 4px 24px rgba(30,64,175,0.14),0 0 0 3px rgba(30,64,175,0.08)}
+.gs-search-icon{padding:0 14px 0 18px;font-size:18px;color:var(--ink3);flex-shrink:0}
+.gs-input{flex:1;padding:18px 10px;border:none;outline:none;font-family:'DM Sans',sans-serif;font-size:15px;color:var(--ink);background:transparent}
+.gs-input::placeholder{color:var(--ink3)}
+.gs-clear{background:none;border:none;font-size:20px;color:var(--ink3);cursor:pointer;padding:0 10px;flex-shrink:0;transition:color .15s}
+.gs-clear:hover{color:var(--red-lt)}
+.gs-btn{flex-shrink:0;margin:8px;padding:12px 22px;background:var(--blue);color:#fff;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:13.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;transition:all .2s;box-shadow:0 3px 12px rgba(30,64,175,0.3)}
+.gs-btn:hover{background:#1d3461;transform:translateY(-1px);box-shadow:0 6px 20px rgba(30,64,175,0.35)}
+.gs-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.gs-spinner{display:none;width:14px;height:14px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+.gs-trending{display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+.gs-trend-label{font-size:11.5px;color:var(--ink3);font-weight:600;flex-shrink:0}
+.gs-pill{padding:6px 14px;border-radius:100px;border:1px solid var(--border2);background:#fff;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;color:var(--ink2);cursor:pointer;transition:all .18s;box-shadow:0 1px 4px var(--shadow)}
+.gs-pill:hover{border-color:rgba(30,64,175,0.3);color:var(--blue);background:var(--blue-pale);transform:translateY(-1px)}
+.gs-result-card{display:grid;grid-template-columns:200px 1fr;gap:28px;background:#fff;border:1px solid var(--border2);border-radius:22px;padding:28px;box-shadow:0 4px 28px var(--shadow-md);margin-bottom:24px;animation:fadeSlide .4s ease}
+@media(max-width:640px){.gs-result-card{grid-template-columns:1fr}}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.gs-card-left{display:flex;flex-direction:column;gap:10px}
+.gs-product-img-wrap{width:100%;aspect-ratio:1;border-radius:16px;overflow:hidden;background:rgba(0,0,0,0.04);position:relative;border:1px solid var(--border)}
+.gs-product-img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s ease}
+.gs-product-img:hover{transform:scale(1.04)}
+.gs-img-overlay{position:absolute;inset:0;background:rgba(255,255,255,0.8);display:flex;align-items:center;justify-content:center;border-radius:16px}
+.gs-img-spinner{width:28px;height:28px;border:3px solid rgba(30,64,175,0.15);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite}
+.gs-img-credit{font-size:10px;color:var(--ink3);text-align:center;line-height:1.4}
+.gs-product-name{font-family:'DM Serif Display',serif;font-size:24px;letter-spacing:-0.5px;color:var(--ink);margin-bottom:4px}
+.gs-product-cat{font-size:12px;color:var(--ink3);font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-bottom:16px}
+.gs-hsn-row{display:flex;align-items:center;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.gs-hsn-chip{padding:5px 12px;background:rgba(30,64,175,0.07);border:1px solid rgba(30,64,175,0.18);border-radius:100px;font-size:11.5px;font-weight:700;color:var(--blue);font-family:'JetBrains Mono',monospace}
+.gs-slab-chip{padding:5px 14px;border-radius:100px;font-size:13px;font-weight:800;font-family:'JetBrains Mono',monospace}
+.sc-0{background:rgba(100,116,139,0.1);color:#475569;border:1px solid rgba(100,116,139,0.2)}
+.sc-5{background:rgba(15,118,110,0.1);color:var(--teal);border:1px solid rgba(15,118,110,0.25)}
+.sc-12{background:rgba(59,130,246,0.1);color:var(--blue-lt);border:1px solid rgba(59,130,246,0.25)}
+.sc-18{background:rgba(217,119,6,0.1);color:var(--amber-lt);border:1px solid rgba(217,119,6,0.25)}
+.sc-28{background:rgba(239,68,68,0.1);color:var(--red-lt);border:1px solid rgba(239,68,68,0.25)}
+.gs-tax-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}
+@media(max-width:480px){.gs-tax-grid{grid-template-columns:repeat(2,1fr)}}
+.gs-tax-item{background:rgba(0,0,0,0.03);border:1px solid var(--border);border-radius:12px;padding:12px 10px;text-align:center}
+.gs-tax-lbl{font-size:9.5px;color:var(--ink3);text-transform:uppercase;letter-spacing:.08em;font-weight:700;margin-bottom:5px}
+.gs-tax-val{font-size:15px;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--ink)}
+.gs-tax-val.blue{color:var(--blue-lt)}.gs-tax-val.teal{color:var(--teal)}.gs-tax-val.amber{color:var(--amber-lt)}.gs-tax-val.red{color:var(--red-lt)}
+.gs-desc{font-size:13px;color:var(--ink2);line-height:1.75;padding:14px 16px;background:rgba(30,64,175,0.04);border-radius:12px;border-left:3px solid var(--blue-lt)}
+.gs-sugg-section{margin-bottom:24px}
+.gs-sugg-title{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:14px;display:flex;align-items:center;gap:6px}
+.gs-sugg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:580px){.gs-sugg-grid{grid-template-columns:repeat(2,1fr)}}
+.gs-sugg-card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:16px;cursor:pointer;transition:all .2s;box-shadow:0 2px 8px var(--shadow)}
+.gs-sugg-card:hover{border-color:rgba(30,64,175,0.25);transform:translateY(-3px);box-shadow:0 8px 22px var(--shadow-md)}
+.gsc-img{width:100%;aspect-ratio:16/9;border-radius:10px;object-fit:cover;margin-bottom:10px;background:rgba(0,0,0,0.05);display:block}
+.gsc-name{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gsc-rate{font-size:12px;font-weight:700;font-family:'JetBrains Mono',monospace}
+.gsc-hsn{font-size:10px;color:var(--ink3);margin-top:2px;font-family:'JetBrains Mono',monospace}
+.gs-suggest-box{background:#fff;border:1px solid rgba(30,64,175,0.18);border-radius:20px;padding:24px 28px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;box-shadow:0 2px 12px var(--shadow)}
+.gsb-left{display:flex;align-items:flex-start;gap:14px;flex:1;min-width:200px}
+.gsb-icon{font-size:28px;flex-shrink:0}
+.gsb-title{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:3px}
+.gsb-sub{font-size:12px;color:var(--ink2)}
+.gsb-form{display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:2}
+.gsb-input{flex:1;min-width:140px;padding:10px 14px;border:1px solid var(--border2);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--ink);background:rgba(0,0,0,0.02);outline:none;transition:border-color .2s}
+.gsb-input:focus{border-color:var(--blue-lt);background:#fff}
+.gsb-send-btn{padding:11px 20px;background:var(--blue);color:#fff;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:7px;transition:all .2s;box-shadow:0 3px 10px rgba(30,64,175,0.28);white-space:nowrap}
+.gsb-send-btn:hover{background:#1d3461;transform:translateY(-1px)}
+.gsb-success{display:flex;align-items:center;gap:14px;flex:2}
+.gs-empty{text-align:center;padding:12px 0}
+.gs-empty-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:28px}
+@media(max-width:640px){.gs-empty-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:380px){.gs-empty-grid{grid-template-columns:repeat(2,1fr)}}
+.gs-empty-card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:18px 10px;text-align:center;box-shadow:0 2px 8px var(--shadow);transition:transform .2s,box-shadow .2s}
+.gs-empty-card:hover{transform:translateY(-4px);box-shadow:0 10px 24px var(--shadow-md)}
+.gec-icon{font-size:28px;margin-bottom:8px}
+.gec-name{font-size:11px;font-weight:600;color:var(--ink2);margin-bottom:5px;line-height:1.3}
+.gec-rate{font-size:18px;font-weight:800;font-family:'JetBrains Mono',monospace}
+.gs-empty-hint{font-size:13px;color:var(--ink3);line-height:1.6}
+.search-error{display:none;padding:14px 18px;background:var(--red-pale);border:1px solid rgba(239,68,68,0.2);border-radius:12px;color:var(--red);font-size:13px;margin-bottom:16px}
+.search-error.on{display:block}
+/* placeholder SVG for when image fails */
+.gsc-img-placeholder{width:100%;aspect-ratio:16/9;border-radius:10px;margin-bottom:10px;background:rgba(30,64,175,0.05);display:flex;align-items:center;justify-content:center;font-size:28px}
+</style>
+</head>
+<body>
+
+<div id="pbg"><div id="pbg-img"></div><div id="pbg-grad"></div><div id="pbg-dots"></div></div>
+
+<div class="overlay" id="overlay">
+  <div class="ov-ring"></div>
+  <div class="ov-text">Claude is reading your invoice…</div>
+  <div class="ov-sub">Extracting GST details, GSTIN &amp; line items</div>
+</div>
+
+<nav class="nav">
+  <div class="nav-logo">GST<span class="dot">.</span>Validator</div>
+  <div class="ai-pill"><div class="ai-pip"></div>AI Powered</div>
+  <a href="/" class="nav-link active">Upload</a>
+  <a href="#productSearch" class="nav-link" onclick="document.getElementById('productSearch').scrollIntoView({behavior:'smooth'});return false;">🔍 GST Finder</a>
+  <a href="/lookup" class="nav-link">GSTIN Lookup</a>
+  <a href="/history" class="nav-link">History</a>
+  <a href="/dashboard" class="nav-link">Dashboard</a>
+</nav>
+
+<div class="site-wrap">
+
+<!-- HERO -->
+<div class="hero">
+  <div>
+    <div class="eyebrow"><div class="eyebrow-pip">✦</div>Claude Vision · India GST Compliance</div>
+    <h1 class="hero-h1">Validate GST<br>Invoices <em>Instantly</em><br>with <span class="gld">AI Vision</span></h1>
+    <p class="hero-sub">Upload any invoice image or use your camera. Claude AI reads every field, validates the GSTIN checksum, cross-checks tax calculations, and flags compliance issues in seconds.</p>
+    <div class="stat-chips">
+      <div class="stat-chip"><div class="sc-dot sd-blue"></div><span class="sc-num">15</span>-digit GSTIN verified</div>
+      <div class="stat-chip"><div class="sc-dot sd-teal"></div><span class="sc-num">5</span> GST slabs</div>
+      <div class="stat-chip"><div class="sc-dot sd-amber"></div><span class="sc-num">100%</span> AI powered</div>
+    </div>
+    <div class="upload-card">
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchTab('upload',this)">📁 Upload File</button>
+        <button class="tab-btn" onclick="switchTab('camera',this)">📷 Camera Capture</button>
+      </div>
+      <div class="tab-panel active" id="tab-upload">
+        <form action="/upload" method="POST" enctype="multipart/form-data" id="uploadForm">
+          <div class="drop-zone" id="dz">
+            <input type="file" name="file" id="fi" accept=".jpg,.jpeg,.png,.webp,.bmp" required>
+            <div class="dz-icon">📄</div>
+            <div class="dz-title">Drop invoice here or <span>browse</span></div>
+            <div class="dz-sub">JPG · PNG · WEBP · BMP — max 16 MB</div>
+          </div>
+          <div class="preview" id="pv">
+            <img id="pi" src="" alt="">
+            <div style="flex:1;min-width:0"><div class="preview-name" id="pn"></div><div class="preview-size" id="ps"></div></div>
+            <button type="button" class="remove-btn" id="rb">×</button>
+          </div>
+          <div class="progress" id="pg"><div class="prog-track"><div class="prog-fill" id="pf"></div></div><div class="prog-label" id="pl">Uploading…</div></div>
+          <button type="submit" class="submit-btn" id="sb" disabled>
+            <div class="spinner" id="sp"></div><span id="st">Select an invoice to continue</span>
+          </button>
+        </form>
+        <div class="feat-strip">
+          <div class="feat"><div class="feat-icon">🔍</div><div class="feat-text">Claude reads image directly</div></div>
+          <div class="feat"><div class="feat-icon">✅</div><div class="feat-text">GSTIN checksum verified</div></div>
+          <div class="feat"><div class="feat-icon">📊</div><div class="feat-text">Tax calc checked</div></div>
+        </div>
+      </div>
+      <div class="tab-panel" id="tab-camera">
+        <div class="cam-area" id="camArea">
+          <div class="cam-placeholder" id="camPH">
+            <div class="ci">📷</div>
+            <p>Start camera to capture a product or invoice<br><strong style="color:var(--ink2)">AI calculates GST instantly</strong></p>
+          </div>
+          <video id="camVid" autoplay playsinline muted></video>
+          <canvas id="camCvs"></canvas>
+          <div class="scan-frame" id="sf"><div class="sf-c sf-tl"></div><div class="sf-c sf-tr"></div><div class="sf-c sf-bl"></div><div class="sf-c sf-br"></div></div>
+          <div class="live-badge" id="lb">LIVE</div>
+        </div>
+        <div class="cam-controls">
+          <button class="btn btn-ghost" id="startBtn" onclick="startCam()">🎥 Start Camera</button>
+          <button class="btn btn-accent" id="capBtn" onclick="capture()" style="display:none">📸 Capture</button>
+          <button class="btn btn-red" id="stopBtn" onclick="stopCam()" style="display:none">⏹ Stop</button>
+        </div>
+        <div class="cap-prev" id="capPrev">
+          <img id="capImg" src="" alt="">
+          <div><div class="cap-lbl">✓ Photo captured</div><div class="cap-sub">Ready for Claude AI analysis</div></div>
+          <button class="btn btn-red" onclick="clearCap()" style="padding:8px 12px">✕ Retake</button>
+        </div>
+        <div class="ai-bar" id="aiBar"><div class="ai-dots"><span></span><span></span><span></span></div><div class="ai-bar-text">Claude AI is analysing…</div></div>
+        <div class="cam-err" id="camErr"></div>
+        <div class="cam-res" id="camRes">
+          <div class="cr-head"><span style="font-size:20px">🧾</span><div class="cr-title">GST Calculation Result</div></div>
+          <div class="cr-grid" id="crGrid"></div>
+          <div class="cr-sum" id="crSum"></div>
+          <div style="display:flex;gap:8px;margin-top:14px">
+            <button class="btn btn-teal" onclick="submitCap()">📤 Full Invoice Analysis</button>
+            <button class="btn btn-ghost" onclick="clearCap()" style="padding:10px 14px">↺ Retake</button>
+          </div>
+        </div>
+        <form action="/upload" method="POST" enctype="multipart/form-data" id="camForm" style="display:none"><input type="file" name="file" id="camFI"></form>
+        <div class="feat-strip" style="margin-top:14px">
+          <div class="feat"><div class="feat-icon">📷</div><div class="feat-text">Live camera capture</div></div>
+          <div class="feat"><div class="feat-icon">🤖</div><div class="feat-text">Instant AI GST lookup</div></div>
+          <div class="feat"><div class="feat-icon">🚀</div><div class="feat-text">Full invoice analysis</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ILLUSTRATION CARD -->
+  <div class="hero-right">
+    <div class="illus-card">
+      <div class="illus-chrome">
+        <div class="illus-dots"><span></span><span></span><span></span></div>
+        <div class="illus-bar">gst.gov.in · GST India Overview</div>
+      </div>
+      <div style="padding:20px 20px 4px">
+        <svg viewBox="0 0 380 290" xmlns="http://www.w3.org/2000/svg" width="100%" style="display:block">
+          <defs>
+            <linearGradient id="bgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f8f9ff"/><stop offset="100%" stop-color="#f0f4fb"/></linearGradient>
+            <linearGradient id="bG1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#1e40af"/></linearGradient>
+            <linearGradient id="bG2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#14b8a6"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+            <linearGradient id="bG3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#d97706"/></linearGradient>
+            <filter id="cs"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="rgba(0,0,0,0.09)"/></filter>
+          </defs>
+          <rect width="380" height="290" fill="url(#bgG)" rx="2"/>
+          <circle cx="320" cy="50" r="80" fill="rgba(59,130,246,0.05)"/>
+          <g transform="translate(18,28)" filter="url(#cs)">
+            <rect width="130" height="168" rx="10" fill="#fff" stroke="rgba(0,0,0,0.08)" stroke-width="1"/>
+            <rect width="130" height="32" rx="10" fill="#f0f4ff"/><rect y="22" width="130" height="10" fill="#f0f4ff"/>
+            <text x="12" y="21" font-size="11" font-weight="700" fill="#1e40af" font-family="sans-serif">GST INVOICE</text>
+            <rect x="86" y="10" width="36" height="14" rx="4" fill="rgba(15,118,110,0.1)" stroke="rgba(15,118,110,0.25)" stroke-width="1"/>
+            <text x="104" y="20" font-size="7.5" fill="#0f766e" text-anchor="middle" font-weight="700">VALID</text>
+            <rect x="10" y="40" width="55" height="5" rx="2" fill="#3b82f6" opacity="0.4"/>
+            <rect x="10" y="50" width="80" height="4" rx="2" fill="rgba(0,0,0,0.07)"/>
+            <rect x="10" y="58" width="65" height="4" rx="2" fill="rgba(0,0,0,0.05)"/>
+            <rect x="10" y="70" width="45" height="4" rx="2" fill="#14b8a6" opacity="0.35"/>
+            <rect x="10" y="78" width="75" height="4" rx="2" fill="rgba(0,0,0,0.07)"/>
+            <line x1="10" y1="98" x2="120" y2="98" stroke="rgba(0,0,0,0.06)" stroke-width="1"/>
+            <rect x="10" y="103" width="110" height="12" rx="3" fill="rgba(59,130,246,0.07)"/>
+            <text x="14" y="112" font-size="6" fill="#3b82f6" font-family="monospace">ITEM</text>
+            <text x="88" y="112" font-size="6" fill="#3b82f6" font-family="monospace">GST</text>
+            <text x="112" y="112" font-size="6" fill="#3b82f6" font-family="monospace" text-anchor="end">AMT</text>
+            <rect x="10" y="119" width="70" height="4" rx="1" fill="rgba(0,0,0,0.08)"/>
+            <rect x="84" y="119" width="16" height="4" rx="2" fill="rgba(15,118,110,0.15)"/>
+            <text x="92" y="123" font-size="5" fill="#0f766e" text-anchor="middle">18%</text>
+            <text x="112" y="123" font-size="5.5" fill="#18120a" text-anchor="end">₹590</text>
+            <rect x="10" y="128" width="55" height="4" rx="1" fill="rgba(0,0,0,0.06)"/>
+            <rect x="84" y="128" width="16" height="4" rx="2" fill="rgba(217,119,6,0.15)"/>
+            <text x="92" y="132" font-size="5" fill="#d97706" text-anchor="middle">12%</text>
+            <text x="112" y="132" font-size="5.5" fill="#18120a" text-anchor="end">₹280</text>
+            <line x1="10" y1="148" x2="120" y2="148" stroke="rgba(0,0,0,0.06)" stroke-width="1"/>
+            <text x="14" y="157" font-size="6" fill="#9ca3af">CGST + SGST</text>
+            <text x="112" y="157" font-size="6" fill="#6b7280" text-anchor="end">₹97.50</text>
+            <text x="14" y="165" font-size="7" font-weight="700" fill="#18120a">GRAND TOTAL</text>
+            <text x="112" y="165" font-size="7" font-weight="700" fill="#0f766e" text-anchor="end">₹1,072.50</text>
+          </g>
+          <g transform="translate(164,28)" filter="url(#cs)">
+            <rect width="198" height="76" rx="12" fill="#fff" stroke="rgba(0,0,0,0.08)" stroke-width="1"/>
+            <text x="12" y="22" font-size="8.5" fill="#9ca3af" font-weight="600" font-family="monospace">GSTIN</text>
+            <text x="12" y="40" font-size="11.5" fill="#18120a" font-family="monospace" font-weight="500">27AABCU9603R1ZX</text>
+            <rect x="12" y="48" width="22" height="14" rx="3" fill="rgba(30,64,175,0.08)"/><text x="23" y="58" font-size="7" fill="#1e40af" text-anchor="middle" font-weight="700">STATE</text>
+            <rect x="38" y="48" width="50" height="14" rx="3" fill="rgba(217,119,6,0.08)"/><text x="63" y="58" font-size="7" fill="#d97706" text-anchor="middle" font-weight="700">PAN</text>
+            <circle cx="178" cy="38" r="14" fill="rgba(15,118,110,0.08)" stroke="rgba(15,118,110,0.25)" stroke-width="1"/>
+            <text x="178" y="43" font-size="13" text-anchor="middle" fill="#0f766e">✓</text>
+          </g>
+          <g transform="translate(164,116)" filter="url(#cs)">
+            <rect width="198" height="96" rx="12" fill="#fff" stroke="rgba(0,0,0,0.08)" stroke-width="1"/>
+            <text x="12" y="20" font-size="9" fill="#3b82f6" font-weight="700">🤖 AI Analysis</text>
+            <text x="12" y="36" font-size="7.5" fill="#9ca3af">Confidence</text>
+            <rect x="75" y="28" width="80" height="7" rx="3" fill="rgba(0,0,0,0.05)"/>
+            <rect x="75" y="28" width="72" height="7" rx="3" fill="url(#bG1)" opacity="0.7"/>
+            <text x="162" y="35" font-size="7" fill="#0f766e" font-weight="700">90%</text>
+            <rect x="12" y="44" width="80" height="16" rx="5" fill="rgba(30,64,175,0.06)" stroke="rgba(30,64,175,0.15)" stroke-width="1"/>
+            <text x="52" y="55" font-size="7.5" fill="#1e40af" text-anchor="middle">✓ Valid GSTIN</text>
+            <rect x="100" y="44" width="86" height="16" rx="5" fill="rgba(15,118,110,0.06)" stroke="rgba(15,118,110,0.15)" stroke-width="1"/>
+            <text x="143" y="55" font-size="7.5" fill="#0f766e" text-anchor="middle">✓ Tax correct</text>
+          </g>
+          <g transform="translate(164,224)" filter="url(#cs)">
+            <rect width="198" height="58" rx="12" fill="#fff" stroke="rgba(0,0,0,0.08)" stroke-width="1"/>
+            <text x="12" y="17" font-size="8" fill="#9ca3af" font-weight="600">Monthly GST trend</text>
+            <rect x="18" y="35" width="14" height="14" rx="2" fill="url(#bG1)" opacity="0.6"/>
+            <rect x="38" y="29" width="14" height="20" rx="2" fill="url(#bG1)" opacity="0.75"/>
+            <rect x="58" y="24" width="14" height="25" rx="2" fill="url(#bG1)"/>
+            <rect x="78" y="31" width="14" height="18" rx="2" fill="url(#bG2)" opacity="0.65"/>
+            <rect x="98" y="22" width="14" height="27" rx="2" fill="url(#bG2)" opacity="0.85"/>
+            <rect x="118" y="19" width="14" height="30" rx="2" fill="url(#bG2)"/>
+            <rect x="138" y="27" width="14" height="22" rx="2" fill="url(#bG3)" opacity="0.65"/>
+            <rect x="158" y="16" width="14" height="33" rx="2" fill="url(#bG3)"/>
+          </g>
+          <g transform="translate(18,208)" filter="url(#cs)">
+            <rect width="134" height="38" rx="10" fill="#fff" stroke="rgba(30,64,175,0.2)" stroke-width="1"/>
+            <circle cx="20" cy="19" r="10" fill="rgba(30,64,175,0.08)" stroke="rgba(30,64,175,0.2)" stroke-width="1"/>
+            <text x="20" y="23" font-size="10" text-anchor="middle" fill="#3b82f6">✦</text>
+            <text x="36" y="15" font-size="8.5" fill="#1e40af" font-weight="700">Claude Vision</text>
+            <text x="36" y="27" font-size="7.5" fill="#9ca3af">Reading invoice…</text>
+            <circle cx="110" cy="15" r="2" fill="#3b82f6"><animate attributeName="opacity" values="1;0.2;1" dur="1.2s" begin="0s" repeatCount="indefinite"/></circle>
+            <circle cx="118" cy="15" r="2" fill="#3b82f6"><animate attributeName="opacity" values="1;0.2;1" dur="1.2s" begin="0.4s" repeatCount="indefinite"/></circle>
+            <circle cx="126" cy="15" r="2" fill="#3b82f6"><animate attributeName="opacity" values="1;0.2;1" dur="1.2s" begin="0.8s" repeatCount="indefinite"/></circle>
+          </g>
+        </svg>
+      </div>
+      <div class="slab-strip">
+        <div class="slab s0"><div class="slab-pct">0%</div><div class="slab-lbl">Essentials<br>Food</div></div>
+        <div class="slab s5"><div class="slab-pct">5%</div><div class="slab-lbl">Basic<br>goods</div></div>
+        <div class="slab s12"><div class="slab-pct">12%</div><div class="slab-lbl">Standard<br>goods</div></div>
+        <div class="slab s18"><div class="slab-pct">18%</div><div class="slab-lbl">Most<br>services</div></div>
+        <div class="slab s28"><div class="slab-pct">28%</div><div class="slab-lbl">Luxury<br>goods</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- INFO SECTIONS -->
+<div class="content">
+  <div class="sec-hdr reveal">
+    <div><div class="sec-eye">How It Works</div><div class="sec-ttl">Four steps to full compliance</div></div>
+    <p class="sec-sub">No accounting knowledge needed. Upload your invoice and our AI handles the entire validation pipeline automatically.</p>
+  </div>
+  <div class="how-grid reveal">
+    <div class="how-step"><div class="how-num">Step 01</div><span class="how-icon">📤</span><div class="how-title">Upload or Capture</div><div class="how-desc">Drag &amp; drop your invoice image (JPG, PNG, WEBP) or use the live camera to photograph a physical bill or receipt.</div></div>
+    <div class="how-step"><div class="how-num">Step 02</div><span class="how-icon">🤖</span><div class="how-title">Claude Reads It</div><div class="how-desc">Claude Vision AI scans every line: supplier name, GSTIN, HSN/SAC codes, item quantities, tax rates, and totals.</div></div>
+    <div class="how-step"><div class="how-num">Step 03</div><span class="how-icon">✅</span><div class="how-title">Validation Runs</div><div class="how-desc">GSTIN checksum is verified, CGST+SGST vs IGST logic is checked, and tax calculations are cross-verified against HSN rates.</div></div>
+    <div class="how-step"><div class="how-num">Step 04</div><span class="how-icon">📋</span><div class="how-title">Report Generated</div><div class="how-desc">A structured compliance report is returned with all extracted fields, error flags, and recommendations for correction.</div></div>
+  </div>
+  <div class="sec-hdr reveal">
+    <div><div class="sec-eye">GST Awareness · India</div><div class="sec-ttl">What every business needs to know</div></div>
+    <p class="sec-sub">India's GST replaced 17 taxes in 2017. Here are the critical compliance points every taxpayer must understand.</p>
+  </div>
+  <div class="kp-grid">
+    <div class="kp-card reveal"><div class="kp-icon ki-blue">🏛️</div><div class="kp-title">One Nation, One Tax</div><div class="kp-desc">GST replaced 17 central and state taxes including VAT, excise duty, service tax, and CST. Implemented on 1 July 2017, it created a unified national market eliminating the cascading tax effect.</div><span class="kp-tag t-blue">Since Jul 2017</span></div>
+    <div class="kp-card reveal"><div class="kp-icon ki-teal">📋</div><div class="kp-title">Mandatory Registration</div><div class="kp-desc">Any business with annual turnover exceeding ₹40 lakhs (₹20 lakhs for services, ₹10 lakhs in NE states) must register for GST and obtain a GSTIN — a unique 15-digit identifier linked to your PAN.</div><span class="kp-tag t-teal">₹40L threshold</span></div>
+    <div class="kp-card reveal"><div class="kp-icon ki-amber">🧾</div><div class="kp-title">GST Invoice Requirements</div><div class="kp-desc">Every GST invoice must include: GSTIN of supplier, invoice number &amp; date, buyer details, HSN/SAC codes, taxable value, GST rate &amp; amount (CGST, SGST, or IGST), and the correct place of supply.</div><span class="kp-tag t-amber">Mandatory fields</span></div>
+    <div class="kp-card reveal"><div class="kp-icon ki-red">⚠️</div><div class="kp-title">Penalties for Non-Compliance</div><div class="kp-desc">Late filing attracts ₹50/day. Tax evasion can attract 100% of tax as penalty. Fraudulent invoices can lead to prosecution with up to 5 years imprisonment under the CGST Act.</div><span class="kp-tag t-red">High risk</span></div>
+    <div class="kp-card reveal"><div class="kp-icon ki-violet">🔄</div><div class="kp-title">Input Tax Credit (ITC)</div><div class="kp-desc">Registered businesses can claim credit for GST paid on purchases against their output tax liability. ITC is only available if the supplier has filed returns and the invoice is valid — making GSTIN validation critical.</div><span class="kp-tag t-violet">Reduce liability</span></div>
+    <div class="kp-card reveal"><div class="kp-icon ki-teal">📅</div><div class="kp-title">Filing Deadlines</div><div class="kp-desc">GSTR-1 (outward supplies): 11th of next month. GSTR-3B (monthly summary): 20th of next month. GSTR-9 (annual return): 31 December. Quarterly filers under QRMP have different deadlines.</div><span class="kp-tag t-teal">Monthly &amp; Annual</span></div>
+  </div>
+  <div class="divider"></div>
+  <div class="info-box reveal">
+    <div class="sec-eye">GSTIN Structure</div>
+    <div class="sec-ttl" style="font-size:clamp(22px,2.5vw,32px);margin-top:6px">Decoding a 15-digit GSTIN</div>
+    <div class="gstin-display"><span class="g-state">27</span><span class="g-pan">AABCU9603R</span><span class="g-ent">1</span><span class="g-z">Z</span><span class="g-chk">X</span></div>
+    <div class="gstin-legend">
+      <div class="gl-item gl-blue">📍 State Code (2 digits) — 27 = Maharashtra</div>
+      <div class="gl-item gl-amber">🪪 PAN Number (10 chars) — taxpayer identity</div>
+      <div class="gl-item gl-teal">🔢 Entity Number (1 digit) — registration count</div>
+      <div class="gl-item gl-violet">🔒 Fixed "Z" — always Z by default</div>
+      <div class="gl-item gl-red">✔ Check Digit (1 char) — validates the GSTIN</div>
+    </div>
+  </div>
+  <div class="info-box reveal">
+    <div class="sec-eye">GST Rate Slabs</div>
+    <div class="sec-ttl" style="font-size:clamp(22px,2.5vw,32px);margin-top:6px">5 rate brackets — know yours</div>
+    <div class="slabs-grid">
+      <div class="slab-card slab0"><div class="sc-rate">0%</div><div class="sc-name">Exempt / Zero-rated</div><div class="sc-examples">Fresh vegetables, milk, eggs, bread, salt, education, healthcare, exports</div></div>
+      <div class="slab-card slab5"><div class="sc-rate">5%</div><div class="sc-name">Essential goods</div><div class="sc-examples">Frozen vegetables, tea, coffee, spices, kerosene, economy air travel, small restaurants</div></div>
+      <div class="slab-card slab12"><div class="sc-rate">12%</div><div class="sc-name">Standard goods</div><div class="sc-examples">Processed food, computers, medicines, mobile phones, business class air, hotels ₹1k–₹7.5k</div></div>
+      <div class="slab-card slab18"><div class="sc-rate">18%</div><div class="sc-name">Most services</div><div class="sc-examples">IT services, telecom, AC restaurants, hotels above ₹7,500, soaps, toothpaste, capital goods</div></div>
+      <div class="slab-card slab28"><div class="sc-rate">28%</div><div class="sc-name">Luxury &amp; demerit</div><div class="sc-examples">Cars, tobacco, aerated drinks, casinos, online gaming, cement, ACs + additional cess</div></div>
+    </div>
+  </div>
+  <div class="info-box reveal">
+    <div class="sec-eye">Compliance Risk</div>
+    <div class="sec-ttl" style="font-size:clamp(22px,2.5vw,32px);margin-top:6px">Penalties you must avoid</div>
+    <table class="pen-table">
+      <thead><tr><th>Offence</th><th>Penalty</th><th>Severity</th></tr></thead>
+      <tbody>
+        <tr><td>Late filing of GSTR-1 / GSTR-3B</td><td>₹50/day (₹20 for nil return), capped at ₹10,000</td><td><span class="pen-badge pb-amber">Moderate</span></td></tr>
+        <tr><td>Non-payment or short payment of GST</td><td>10% of tax due, minimum ₹10,000</td><td><span class="pen-badge pb-amber">Moderate</span></td></tr>
+        <tr><td>Deliberate tax evasion</td><td>100% of tax evaded, minimum ₹10,000</td><td><span class="pen-badge pb-red">High</span></td></tr>
+        <tr><td>Issuing fake GST invoices</td><td>100% of tax + prosecution up to 5 years imprisonment</td><td><span class="pen-badge pb-red">Critical</span></td></tr>
+        <tr><td>Incorrect / missing GSTIN on invoice</td><td>₹25,000 per invoice (B2B) under section 122</td><td><span class="pen-badge pb-red">High</span></td></tr>
+        <tr><td>Wrong ITC claim</td><td>Full reversal + interest at 24% p.a. + 100% penalty</td><td><span class="pen-badge pb-red">Critical</span></td></tr>
+        <tr><td>Failure to display GSTIN at business premises</td><td>Up to ₹25,000</td><td><span class="pen-badge pb-blue">Low</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="comp-row">
+    <div class="comp-card reveal"><div class="comp-icon">⚖️</div><div><div class="comp-title">CGST vs SGST vs IGST</div><div class="comp-desc">Intra-state sales attract CGST + SGST (split equally). Inter-state sales attract IGST at the full rate. Our AI automatically identifies the correct tax type from your invoice's place of supply.</div></div></div>
+    <div class="comp-card reveal"><div class="comp-icon">🛡️</div><div><div class="comp-title">Protect Your ITC Claims</div><div class="comp-desc">Fake or incorrect invoices cause ITC reversals and severe penalties under Section 16(2). Always validate supplier GSTIN, HSN codes, and tax amounts before booking invoices.</div></div></div>
+    <div class="comp-card reveal"><div class="comp-icon">🔢</div><div><div class="comp-title">HSN / SAC Codes Matter</div><div class="comp-desc">HSN (goods) and SAC (services) codes determine the GST rate. Wrong codes lead to wrong tax rates and GSTR-1 mismatches. Businesses above ₹5 Cr must use 8-digit HSN codes on all invoices.</div></div></div>
+  </div>
+  <div class="sec-hdr reveal" style="padding-top:0">
+    <div><div class="sec-eye">FAQ</div><div class="sec-ttl">Common questions answered</div></div>
+    <p class="sec-sub">Everything about GST invoice validation and compliance — answered clearly.</p>
+  </div>
+  <div class="faq-list">
+    <div class="faq-item reveal"><button class="faq-q" onclick="toggleFaq(this)">What is a GSTIN and how is it verified?<span class="faq-arrow">⌄</span></button><div class="faq-a"><div class="faq-body"><p>A GSTIN is a 15-character alphanumeric code. The first 2 digits are the state code, next 10 are the PAN, digit 13 is the entity count, digit 14 is always 'Z', and the 15th is a check digit. Our tool validates the checksum and verifies the format against CBIC rules.</p></div></div></div>
+    <div class="faq-item reveal"><button class="faq-q" onclick="toggleFaq(this)">What invoice formats does the validator accept?<span class="faq-arrow">⌄</span></button><div class="faq-a"><div class="faq-body"><p>The validator accepts JPG, PNG, WEBP, and BMP up to 16 MB. This includes scanned invoices, smartphone photographs, digital invoices, e-invoices with QR codes, and screenshots.</p></div></div></div>
+    <div class="faq-item reveal"><button class="faq-q" onclick="toggleFaq(this)">What is the difference between CGST, SGST, and IGST?<span class="faq-arrow">⌄</span></button><div class="faq-a"><div class="faq-body"><p>CGST and SGST are both charged on intra-state transactions at half the applicable rate each. IGST at the full rate is charged on inter-state transactions and is later apportioned between the centre and destination state.</p></div></div></div>
+    <div class="faq-item reveal"><button class="faq-q" onclick="toggleFaq(this)">Is my invoice data stored or shared?<span class="faq-arrow">⌄</span></button><div class="faq-a"><div class="faq-body"><p>No. Invoice images are transmitted securely over HTTPS and processed ephemerally by Claude Vision AI. No image or extracted data is permanently stored. We do not share any data with third parties.</p></div></div></div>
+  </div>
+  <div class="trust-row">
+    <div class="trust-card reveal"><span class="trust-icon">🔒</span><div class="trust-title">Bank-Grade Privacy</div><div class="trust-desc">No invoice data stored. All processing is ephemeral and encrypted end-to-end via HTTPS.</div></div>
+    <div class="trust-card reveal"><span class="trust-icon">⚡</span><div class="trust-title">Sub-5 Second Results</div><div class="trust-desc">Claude Vision processes your invoice and returns structured compliance data in under 5 seconds.</div></div>
+    <div class="trust-card reveal"><span class="trust-icon">🇮🇳</span><div class="trust-title">India GST Compliant</div><div class="trust-desc">Built for Indian GST rules, CGST Act 2017, and the latest CBIC circulars.</div></div>
+    <div class="trust-card reveal"><span class="trust-icon">📱</span><div class="trust-title">Mobile Ready</div><div class="trust-desc">Fully responsive. Capture and validate physical invoices on the go using your smartphone camera.</div></div>
+  </div>
+</div>
+
+<!-- GST PRODUCT SEARCH -->
+<div class="gst-search-section" id="productSearch">
+  <div class="gst-search-inner">
+    <div class="gs-header reveal">
+      <div class="sec-eye">New Feature · AI Powered</div>
+      <div class="sec-ttl">🔍 Product GST Finder</div>
+      <p class="sec-sub" style="max-width:560px;margin-top:8px">Search any product — instantly see its GST slab, HSN code, full tax breakdown, and AI-powered suggestions.</p>
+    </div>
+    <div class="search-error" id="searchError"></div>
+    <div class="gs-bar-wrap reveal">
+      <div class="gs-bar" id="gsBar">
+        <div class="gs-search-icon">🔍</div>
+        <input type="text" id="gsInput" class="gs-input" placeholder="e.g. iPhone, washing machine, basmati rice, cement, perfume…" autocomplete="off" />
+        <button class="gs-clear" id="gsClear" onclick="clearSearch()" style="display:none">×</button>
+        <button class="gs-btn" id="gsBtn" onclick="searchProduct()">
+          <span id="gsBtnTxt">Search GST</span>
+          <div class="gs-spinner" id="gsSpinner"></div>
+        </button>
+      </div>
+      <div class="gs-trending">
+        <span class="gs-trend-label">Popular:</span>
+        <button class="gs-pill" onclick="quickSearch('iPhone 15')">📱 iPhone 15</button>
+        <button class="gs-pill" onclick="quickSearch('washing machine')">🫧 Washing Machine</button>
+        <button class="gs-pill" onclick="quickSearch('basmati rice')">🍚 Basmati Rice</button>
+        <button class="gs-pill" onclick="quickSearch('cement')">🏗️ Cement</button>
+        <button class="gs-pill" onclick="quickSearch('electric car')">⚡ Electric Car</button>
+        <button class="gs-pill" onclick="quickSearch('gold jewellery')">💍 Gold Jewellery</button>
+      </div>
+    </div>
+    <div class="gs-results" id="gsResults" style="display:none">
+      <div class="gs-result-card" id="gsCard">
+        <div class="gs-card-left">
+          <div class="gs-product-img-wrap">
+            <img id="gsProductImg" src="" alt="" class="gs-product-img" />
+            <div class="gs-img-overlay" id="gsImgOverlay"><div class="gs-img-spinner"></div></div>
+          </div>
+          <div class="gs-img-credit" id="gsImgCredit"></div>
+        </div>
+        <div class="gs-card-right">
+          <div class="gs-product-name" id="gsProductName"></div>
+          <div class="gs-product-cat" id="gsProductCat"></div>
+          <div class="gs-hsn-row">
+            <div class="gs-hsn-chip" id="gsHSN"></div>
+            <div class="gs-slab-chip" id="gsSlabChip"></div>
+          </div>
+          <div class="gs-tax-grid" id="gsTaxGrid"></div>
+          <div class="gs-desc" id="gsDesc"></div>
+        </div>
+      </div>
+      <div class="gs-sugg-section" id="gsSuggSection">
+        <div class="gs-sugg-title">📦 Related Products &amp; GST Rates</div>
+        <div class="gs-sugg-grid" id="gsSuggGrid"></div>
+      </div>
+      <div class="gs-suggest-box" id="gsSuggestBox">
+        <div class="gsb-left">
+          <div class="gsb-icon">💡</div>
+          <div><div class="gsb-title">Can't find your product?</div><div class="gsb-sub">Send a suggestion — we'll add it and notify you.</div></div>
+        </div>
+        <div class="gsb-form" id="gsbForm">
+          <input type="text" class="gsb-input" id="gsbProduct" placeholder="Product name…" />
+          <input type="text" class="gsb-input" id="gsbCategory" placeholder="Category (optional)…" />
+          <button class="gsb-send-btn" onclick="sendSuggestion()">
+            <span id="gsbBtnTxt">✉️ Send Suggestion</span>
+            <div class="gs-spinner" id="gsbSpinner" style="display:none"></div>
+          </button>
+        </div>
+        <div class="gsb-success" id="gsbSuccess" style="display:none">
+          <div style="font-size:28px">✅</div>
+          <div><div style="font-weight:700;color:#0f766e;margin-bottom:4px">Suggestion received!</div><div style="font-size:12px;color:#4a4035">Claude AI will research your product and add it soon.</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="gs-empty" id="gsEmpty">
+      <div class="gs-empty-grid">
+        <div class="gs-empty-card"><div class="gec-icon">📱</div><div class="gec-name">Electronics</div><div class="gec-rate" style="color:var(--amber-lt)">18%</div></div>
+        <div class="gs-empty-card"><div class="gec-icon">🍎</div><div class="gec-name">Fresh Fruit</div><div class="gec-rate" style="color:var(--ink3)">0%</div></div>
+        <div class="gs-empty-card"><div class="gec-icon">🚗</div><div class="gec-name">Automobiles</div><div class="gec-rate" style="color:var(--red-lt)">28%</div></div>
+        <div class="gs-empty-card"><div class="gec-icon">👗</div><div class="gec-name">Apparel &lt;₹1000</div><div class="gec-rate" style="color:var(--teal-lt)">5%</div></div>
+        <div class="gs-empty-card"><div class="gec-icon">💊</div><div class="gec-name">Medicines</div><div class="gec-rate" style="color:var(--blue-lt)">12%</div></div>
+        <div class="gs-empty-card"><div class="gec-icon">🏠</div><div class="gec-name">House Rent</div><div class="gec-rate" style="color:var(--ink3)">0%</div></div>
+      </div>
+      <p class="gs-empty-hint">Search any product above to see its GST rate, HSN code &amp; full tax breakdown</p>
+    </div>
+  </div>
+</div>
+
+<footer>Powered by <span>Claude Vision AI</span> · GST India Compliance Tool · 🇮🇳 Built for Indian businesses · Images via Unsplash</footer>
+</div>
+
+<script>
+// ── PARALLAX ──────────────────────────────────────────────────────────────────
+(function(){var img=document.getElementById('pbg-img');var t=false,y=0;window.addEventListener('scroll',function(){y=window.pageYOffset;if(!t){requestAnimationFrame(function(){img.style.transform='translateY('+(y*0.30)+'px)';t=false;});t=true;}},{passive:true});})();
+
+// ── SCROLL REVEAL ─────────────────────────────────────────────────────────────
+(function(){var io=new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting){x.target.classList.add('visible');io.unobserve(x.target);}});},{threshold:.08,rootMargin:'0px 0px -36px 0px'});document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});})();
+
+// ── FAQ ───────────────────────────────────────────────────────────────────────
+function toggleFaq(btn){var item=btn.closest('.faq-item');var isOpen=item.classList.contains('open');document.querySelectorAll('.faq-item.open').forEach(function(o){o.classList.remove('open');});if(!isOpen)item.classList.add('open');}
+
+// ── TABS ──────────────────────────────────────────────────────────────────────
+function switchTab(n,btn){document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active');});document.querySelectorAll('.tab-panel').forEach(function(p){p.classList.remove('active');});btn.classList.add('active');document.getElementById('tab-'+n).classList.add('active');if(n!=='camera')stopCam();}
+
+// ── FILE UPLOAD ───────────────────────────────────────────────────────────────
+var fi=document.getElementById('fi'),dz=document.getElementById('dz'),pv=document.getElementById('pv'),sb=document.getElementById('sb'),pg=document.getElementById('pg'),pf=document.getElementById('pf'),pl=document.getElementById('pl'),sp=document.getElementById('sp'),st=document.getElementById('st');
+function fmt(b){return b<1024?b+' B':b<1048576?(b/1024).toFixed(1)+' KB':(b/1048576).toFixed(1)+' MB';}
+function showPrev(f){var r=new FileReader();r.onload=function(e){document.getElementById('pi').src=e.target.result;document.getElementById('pn').textContent=f.name;document.getElementById('ps').textContent=fmt(f.size);pv.classList.add('show');sb.disabled=false;st.textContent='⚡ Analyse with Claude AI';};r.readAsDataURL(f);}
+function clearFile(){fi.value='';pv.classList.remove('show');sb.disabled=true;st.textContent='Select an invoice to continue';pg.classList.remove('show');}
+fi.addEventListener('change',function(){if(fi.files[0])showPrev(fi.files[0]);});
+document.getElementById('rb').addEventListener('click',clearFile);
+dz.addEventListener('dragover',function(e){e.preventDefault();dz.classList.add('dragover');});
+dz.addEventListener('dragleave',function(){dz.classList.remove('dragover');});
+dz.addEventListener('drop',function(e){e.preventDefault();dz.classList.remove('dragover');var f=e.dataTransfer.files[0];if(f){var dt=new DataTransfer();dt.items.add(f);fi.files=dt.files;showPrev(f);}});
+document.getElementById('uploadForm').addEventListener('submit',function(){sb.disabled=true;sp.style.display='block';st.textContent='Analysing…';pg.classList.add('show');document.getElementById('overlay').classList.add('on');var w=0;var iv=setInterval(function(){w=Math.min(w+Math.random()*7,88);pf.style.width=w+'%';pl.textContent=w<30?'Uploading invoice…':w<60?'Claude is reading the image…':'Extracting GST details…';if(w>=88)clearInterval(iv);},400);});
+
+// ── CAMERA ────────────────────────────────────────────────────────────────────
+var stream=null,capBlob=null;
+async function startCam(){showErr('');try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}});var v=document.getElementById('camVid');v.srcObject=stream;v.style.display='block';document.getElementById('camPH').style.display='none';document.getElementById('startBtn').style.display='none';document.getElementById('capBtn').style.display='inline-flex';document.getElementById('stopBtn').style.display='inline-flex';document.getElementById('sf').classList.add('on');document.getElementById('lb').classList.add('on');}catch(e){showErr('Camera access denied: '+e.message);}}
+function stopCam(){if(stream){stream.getTracks().forEach(function(t){t.stop();});stream=null;}var v=document.getElementById('camVid');v.srcObject=null;v.style.display='none';document.getElementById('camPH').style.display='flex';document.getElementById('startBtn').style.display='inline-flex';document.getElementById('capBtn').style.display='none';document.getElementById('stopBtn').style.display='none';document.getElementById('sf').classList.remove('on');document.getElementById('lb').classList.remove('on');}
+function capture(){var v=document.getElementById('camVid'),c=document.getElementById('camCvs');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);c.toBlob(function(b){capBlob=b;var url=c.toDataURL('image/jpeg',0.95);document.getElementById('capImg').src=url;document.getElementById('capPrev').classList.add('show');stopCam();analyseAI(b);},'image/jpeg',0.95);}
+function clearCap(){capBlob=null;document.getElementById('capPrev').classList.remove('show');document.getElementById('camRes').classList.remove('show');document.getElementById('aiBar').classList.remove('on');showErr('');}
+function showErr(m){var e=document.getElementById('camErr');m?(e.textContent=m,e.classList.add('on')):e.classList.remove('on');}
+async function analyseAI(blob){
+  document.getElementById('aiBar').classList.add('on');
+  document.getElementById('camRes').classList.remove('show');
+  showErr('');
+  try{var fd=new FormData();fd.append('file',blob,'camera.jpg');var resp=await fetch('/api/analyse-camera',{method:'POST',body:fd});var d=await resp.json();if(d.error){showErr('Analysis failed: '+d.error);document.getElementById('aiBar').classList.remove('on');return;}showResult(d);}catch(e){showErr('Analysis failed: '+e.message);}
+  document.getElementById('aiBar').classList.remove('on');
+}
+function showResult(r){
+  var g=document.getElementById('crGrid');
+  var items=[{l:'Product/Item',v:r.product_name||'—',c:''},{l:'Category',v:r.category||'—',c:''},{l:'HSN/SAC',v:r.hsn_code||'—',c:''},{l:'GST Rate',v:(r.gst_rate||0)+'%',c:'gold'},{l:'Base Price',v:r.base_price?'₹'+r.base_price.toFixed(2):'—',c:''},{l:'Total GST',v:r.total_gst?'₹'+r.total_gst.toFixed(2):'—',c:'green'},{l:'CGST',v:r.cgst?'₹'+r.cgst.toFixed(2):'—',c:''},{l:'SGST',v:r.sgst?'₹'+r.sgst.toFixed(2):'—',c:''}];
+  if(r.gstin)items.push({l:'GSTIN',v:r.gstin,c:''});
+  g.innerHTML=items.map(function(i){return '<div class="cr-item"><div class="cr-lbl">'+i.l+'</div><div class="cr-val '+i.c+'">'+i.v+'</div></div>';}).join('');
+  document.getElementById('crSum').textContent=r.summary||'';
+  document.getElementById('camRes').classList.add('show');
+}
+function submitCap(){
+  if(!capBlob)return;
+  var f=new File([capBlob],'camera.jpg',{type:'image/jpeg'});
+  var dt=new DataTransfer();dt.items.add(f);
+  document.getElementById('camFI').files=dt.files;
+  document.getElementById('overlay').classList.add('on');
+  document.getElementById('camForm').submit();
+}
+
+// ── PRODUCT GST SEARCH ────────────────────────────────────────────────────────
+document.getElementById('gsInput').addEventListener('keydown',function(e){if(e.key==='Enter')searchProduct();});
+document.getElementById('gsInput').addEventListener('input',function(){document.getElementById('gsClear').style.display=this.value?'block':'none';});
+
+function showSearchError(msg){var e=document.getElementById('searchError');if(msg){e.textContent=msg;e.classList.add('on');}else{e.classList.remove('on');}}
+function quickSearch(q){document.getElementById('gsInput').value=q;document.getElementById('gsClear').style.display='block';searchProduct();}
+function clearSearch(){document.getElementById('gsInput').value='';document.getElementById('gsClear').style.display='none';document.getElementById('gsResults').style.display='none';document.getElementById('gsEmpty').style.display='block';showSearchError('');document.getElementById('gsInput').focus();}
+
+async function searchProduct(){
+  var q=document.getElementById('gsInput').value.trim();
+  if(!q)return;
+  var btn=document.getElementById('gsBtn'),bTxt=document.getElementById('gsBtnTxt'),sp=document.getElementById('gsSpinner');
+  btn.disabled=true;bTxt.textContent='Searching…';sp.style.display='block';
+  document.getElementById('gsEmpty').style.display='none';
+  document.getElementById('gsResults').style.display='none';
+  showSearchError('');
+  try{
+    var resp=await fetch('/api/gst-search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:q})});
+    var result=await resp.json();
+    if(result.error)throw new Error(result.error);
+    renderMainCard(result);
+    document.getElementById('gsResults').style.display='block';
+    document.getElementById('gsResults').scrollIntoView({behavior:'smooth',block:'nearest'});
+    // ✅ NEW: calls Flask /api/image-search proxy — no more source.unsplash.com
+    fetchProductImage(result.image_search_query||result.product_name,'gsProductImg','gsImgOverlay','gsImgCredit');
+    renderSuggestions(result.suggestions||[]);
+  }catch(e){
+    showSearchError('Search failed: '+(e.message||'Please check your connection and try again.'));
+    document.getElementById('gsEmpty').style.display='block';
+  }finally{btn.disabled=false;bTxt.textContent='Search GST';sp.style.display='none';}
+}
+
+function renderMainCard(r){
+  document.getElementById('gsProductName').textContent=r.product_name||'—';
+  document.getElementById('gsProductCat').textContent=(r.category||'').toUpperCase();
+  document.getElementById('gsHSN').textContent='HSN/SAC: '+(r.hsn_code||'N/A');
+  var rate=r.gst_rate||0;
+  var slabEl=document.getElementById('gsSlabChip');
+  var slabClass=rate===0?'sc-0':rate<=5?'sc-5':rate<=12?'sc-12':rate<=18?'sc-18':'sc-28';
+  slabEl.className='gs-slab-chip '+slabClass;slabEl.textContent=rate+'% GST';
+  var base=r.base_price_example||1000;
+  var taxItems=[
+    {l:'Base Price',v:'₹'+base.toLocaleString('en-IN'),c:''},
+    {l:'CGST ('+(rate/2)+'%)',v:'₹'+(r.cgst||base*rate/200).toFixed(2),c:'blue'},
+    {l:'SGST ('+(rate/2)+'%)',v:'₹'+(r.sgst||base*rate/200).toFixed(2),c:'teal'},
+    {l:'Total Price',v:'₹'+(r.total_price||base*(1+rate/100)).toFixed(2),c:'amber'}
+  ];
+  document.getElementById('gsTaxGrid').innerHTML=taxItems.map(function(t){return '<div class="gs-tax-item"><div class="gs-tax-lbl">'+t.l+'</div><div class="gs-tax-val '+t.c+'">'+t.v+'</div></div>';}).join('');
+  document.getElementById('gsDesc').textContent=r.description||'';
+  document.getElementById('gsProductImg').src='';
+  document.getElementById('gsImgOverlay').style.display='flex';
+}
+
+// ✅ FIXED: uses /api/image-search (Flask proxy) instead of deprecated source.unsplash.com
+async function fetchProductImage(query,imgId,overlayId,creditId){
+  var imgEl=document.getElementById(imgId);
+  var overlay=document.getElementById(overlayId);
+  var credit=document.getElementById(creditId);
+  var PLACEHOLDER="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23f0f4ff'/><text x='50' y='55' text-anchor='middle' font-size='32'>📦</text></svg>";
+  try{
+    var res=await fetch('/api/image-search?q='+encodeURIComponent(query));
+    var data=await res.json();
+    if(data.url){
+      imgEl.onload=function(){overlay.style.display='none';credit.innerHTML='📷 Photo by <a href="'+esc(data.photo_link||'#')+'" target="_blank" style="color:var(--blue-lt);text-decoration:none">'+esc(data.photographer||'Unsplash')+'</a> on Unsplash';};
+      imgEl.onerror=function(){overlay.style.display='none';imgEl.src=PLACEHOLDER;credit.textContent='';};
+      imgEl.src=data.url;
+    }else{overlay.style.display='none';imgEl.src=PLACEHOLDER;credit.textContent='';}
+  }catch(e){overlay.style.display='none';imgEl.src=PLACEHOLDER;credit.textContent='';}
+}
+
+// ✅ FIXED: suggestion cards also use /api/image-search proxy
+async function loadSuggestionImage(cardEl,query){
+  var img=cardEl.querySelector('.gsc-img');
+  if(!img)return;
+  var PLACEHOLDER="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'><rect width='160' height='90' fill='%23f0f4ff'/><text x='80' y='50' text-anchor='middle' font-size='24'>📦</text></svg>";
+  try{
+    var res=await fetch('/api/image-search?q='+encodeURIComponent(query));
+    var data=await res.json();
+    img.src=data.url||PLACEHOLDER;
+  }catch(e){img.src=PLACEHOLDER;}
+}
+
+function renderSuggestions(suggs){
+  if(!suggs||suggs.length===0){document.getElementById('gsSuggSection').style.display='none';return;}
+  document.getElementById('gsSuggSection').style.display='block';
+  var grid=document.getElementById('gsSuggGrid');
+  grid.innerHTML=suggs.map(function(s){
+    var rate=s.gst_rate||0;
+    var col=rate===0?'#6b7280':rate<=5?'#0f766e':rate<=12?'#3b82f6':rate<=18?'#f59e0b':'#ef4444';
+    // Start with placeholder — image loads async below
+    var PLACEHOLDER="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'><rect width='160' height='90' fill='%23f0f4ff'/><text x='80' y='50' text-anchor='middle' font-size='24'>📦</text></svg>";
+    return '<div class="gs-sugg-card" onclick="quickSearch(\''+escQ(s.name)+'\')"><img class="gsc-img" src="'+PLACEHOLDER+'" alt="'+esc(s.name)+'"><div class="gsc-name">'+esc(s.name)+'</div><div class="gsc-rate" style="color:'+col+'">'+rate+'% GST</div><div class="gsc-hsn">HSN: '+(s.hsn||'—')+'</div></div>';
+  }).join('');
+
+  // Load real images async after cards are in DOM
+  var cards=grid.querySelectorAll('.gs-sugg-card');
+  suggs.forEach(function(s,i){
+    if(cards[i])loadSuggestionImage(cards[i],(s.name||'product')+' product');
+  });
+}
+
+async function sendSuggestion(){
+  var prod=document.getElementById('gsbProduct').value.trim();
+  if(!prod){document.getElementById('gsbProduct').focus();return;}
+  var btn=document.getElementById('gsbBtnTxt'),sp=document.getElementById('gsbSpinner');
+  btn.textContent='Sending…';sp.style.display='block';
+  try{await fetch('/api/suggest-product',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({product:prod,category:document.getElementById('gsbCategory').value.trim()})});}catch(e){}
+  document.getElementById('gsbForm').style.display='none';
+  document.getElementById('gsbSuccess').style.display='flex';
+  setTimeout(function(){document.getElementById('gsbForm').style.display='flex';document.getElementById('gsbSuccess').style.display='none';document.getElementById('gsbProduct').value='';document.getElementById('gsbCategory').value='';btn.textContent='✉️ Send Suggestion';sp.style.display='none';},4000);
+  btn.textContent='✉️ Send Suggestion';sp.style.display='none';
+}
+
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function escQ(s){return String(s||'').replace(/'/g,"\\'");}
+</script>
+</body>
+</html>

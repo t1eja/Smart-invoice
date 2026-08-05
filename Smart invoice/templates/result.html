@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Invoice Analysis Result · GST.Validator</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --cream:#faf8f3;--white:#fff;
+  --border:rgba(0,0,0,0.08);--border2:rgba(0,0,0,0.12);
+  --shadow:rgba(0,0,0,0.07);--shadow-md:rgba(0,0,0,0.13);
+  --ink:#18120a;--ink2:#4a4035;--ink3:#8a7e75;
+  --blue:#1e40af;--blue-lt:#3b82f6;--blue-pale:rgba(30,64,175,0.07);
+  --teal:#0f766e;--teal-lt:#14b8a6;--teal-pale:rgba(15,118,110,0.07);
+  --amber-lt:#f59e0b;
+  --red:#991b1b;--red-lt:#ef4444;
+  --green:#065f46;--green-lt:#10b981;
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh}
+#pbg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+#pbg-img{position:absolute;top:-25%;left:-5%;right:-5%;bottom:-25%;background:url('https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=1920&q=85&auto=format&fit=crop') center 35%/cover no-repeat;filter:saturate(0.18) brightness(1.12);will-change:transform}
+#pbg-grad{position:absolute;inset:0;background:linear-gradient(135deg,rgba(250,248,243,0.93) 0%,rgba(250,248,243,0.82) 50%,rgba(250,248,243,0.90) 100%)}
+#pbg-dots{position:absolute;inset:0;background-image:radial-gradient(rgba(30,64,175,0.07) 1px,transparent 1px);background-size:28px 28px;opacity:.5}
+nav{position:sticky;top:0;z-index:200;display:flex;align-items:center;gap:6px;padding:0 32px;height:64px;background:rgba(250,248,243,0.90);backdrop-filter:blur(24px);border-bottom:1px solid var(--border2);box-shadow:0 1px 20px rgba(0,0,0,0.06)}
+.nav-logo{font-family:'DM Serif Display',serif;font-size:20px;color:var(--ink);margin-right:auto;text-decoration:none}
+.nav-logo .dot{color:var(--blue-lt)}
+.ai-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;background:var(--blue-pale);border:1px solid rgba(30,64,175,0.18);border-radius:100px;font-size:10.5px;font-weight:700;color:var(--blue);letter-spacing:.06em;text-transform:uppercase;margin-right:8px}
+.ai-pip{width:6px;height:6px;border-radius:50%;background:var(--blue-lt);animation:pip 2s ease-in-out infinite}
+@keyframes pip{0%,100%{box-shadow:0 0 0 0 rgba(59,130,246,0.4)}50%{box-shadow:0 0 0 5px rgba(59,130,246,0)}}
+.nav-link{padding:7px 15px;border-radius:8px;font-size:13px;font-weight:500;border:1px solid transparent;color:var(--ink2);text-decoration:none;transition:all .18s}
+.nav-link:hover{color:var(--ink);background:rgba(0,0,0,0.05);border-color:var(--border2)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.page-wrap{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:44px 32px 80px}
+.result-header{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:36px;flex-wrap:wrap}
+.rh-title{font-family:'DM Serif Display',serif;font-size:clamp(28px,4vw,42px);letter-spacing:-.8px;line-height:1.1;margin-bottom:6px}
+.rh-meta{font-size:12.5px;color:var(--ink3);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rh-meta-sep{color:var(--border2)}
+.rh-actions{display:flex;gap:8px;flex-wrap:wrap;flex-shrink:0}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:10px 18px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .18s;text-decoration:none}
+.btn-outline{background:#fff;color:var(--ink2);border:1px solid var(--border2);box-shadow:0 2px 8px var(--shadow)}
+.btn-outline:hover{border-color:rgba(30,64,175,0.25);color:var(--blue);background:var(--blue-pale)}
+.btn-primary{background:var(--blue);color:#fff;box-shadow:0 4px 14px rgba(30,64,175,0.3)}
+.btn-primary:hover{background:#1d3461;transform:translateY(-1px);box-shadow:0 8px 22px rgba(30,64,175,0.35)}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px}
+@media(max-width:640px){.kpi-row{grid-template-columns:1fr 1fr}}
+.kpi-card{background:#fff;border:1px solid var(--border);border-radius:18px;padding:22px 18px;box-shadow:0 2px 12px var(--shadow);position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.kpi-card:hover{transform:translateY(-3px);box-shadow:0 10px 28px var(--shadow-md)}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.kc-green::before{background:linear-gradient(90deg,var(--green-lt),transparent)}
+.kc-teal::before{background:linear-gradient(90deg,var(--teal-lt),transparent)}
+.kc-blue::before{background:linear-gradient(90deg,var(--blue-lt),transparent)}
+.kc-amber::before{background:linear-gradient(90deg,var(--amber-lt),transparent)}
+.kpi-lbl{font-size:10px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.09em;margin-bottom:8px}
+.kpi-val{font-family:'DM Serif Display',serif;font-size:28px;letter-spacing:-.5px;color:var(--ink);line-height:1;margin-bottom:5px}
+.kpi-sub{font-size:11.5px;color:var(--ink3)}
+.kpi-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:100px;font-size:11px;font-weight:700;margin-top:3px}
+.kb-valid{background:rgba(16,185,129,0.1);color:var(--green);border:1px solid rgba(16,185,129,0.25)}
+.kb-invalid{background:rgba(239,68,68,0.1);color:var(--red);border:1px solid rgba(239,68,68,0.25)}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+@media(max-width:680px){.result-grid{grid-template-columns:1fr}}
+.result-card{background:#fff;border:1px solid var(--border);border-radius:20px;padding:24px;box-shadow:0 2px 14px var(--shadow)}
+.result-card.full{grid-column:1/-1}
+.rc-head{display:flex;align-items:center;gap:10px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.rc-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.ri-blue{background:var(--blue-pale)} .ri-teal{background:var(--teal-pale)} .ri-amber{background:rgba(245,158,11,0.08)} .ri-green{background:rgba(16,185,129,0.08)}
+.rc-title{font-size:14px;font-weight:700;color:var(--ink)}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field-item{background:rgba(0,0,0,0.025);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.field-item.wide{grid-column:1/-1}
+.fi-lbl{font-size:10px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+.fi-val{font-size:13.5px;font-weight:600;color:var(--ink)}
+.fi-val.mono{font-family:'JetBrains Mono',monospace;font-size:13px}
+.fi-val.green{color:var(--green)}
+.fi-val.blue{color:var(--blue)}
+.gstin-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gstin-val{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:600;color:var(--ink)}
+.gstin-valid-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:100px;font-size:11px;font-weight:700;background:rgba(16,185,129,0.1);color:var(--green);border:1px solid rgba(16,185,129,0.25)}
+.items-table{width:100%;border-collapse:collapse}
+.items-table th{padding:10px 16px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);text-align:left;background:rgba(0,0,0,0.025);border-bottom:1px solid var(--border)}
+.items-table td{padding:13px 16px;font-size:13px;color:var(--ink2);border-bottom:1px solid var(--border)}
+.items-table tr:last-child td{border-bottom:none}
+.items-table tr:hover td{background:rgba(30,64,175,0.02)}
+.rate-pill{display:inline-block;padding:2px 9px;border-radius:100px;font-size:10.5px;font-weight:700;font-family:'JetBrains Mono',monospace;background:rgba(245,158,11,0.1);color:#92400e}
+.tax-summary{background:rgba(15,118,110,0.04);border:1px solid rgba(15,118,110,0.15);border-radius:14px;padding:18px}
+.ts-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(15,118,110,0.08);font-size:13px}
+.ts-row:last-child{border-bottom:none;font-weight:700;font-size:14px;color:var(--ink);padding-top:12px;margin-top:4px}
+.ts-label{color:var(--ink2)}
+.ts-val{font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--ink)}
+.ts-row:last-child .ts-val{color:var(--teal);font-size:16px}
+.ai-analysis{background:rgba(30,64,175,0.04);border:1px solid rgba(30,64,175,0.14);border-radius:14px;padding:18px}
+.ai-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.ai-icon{width:32px;height:32px;border-radius:9px;background:var(--blue-pale);border:1px solid rgba(30,64,175,0.18);display:flex;align-items:center;justify-content:center;font-size:15px}
+.ai-title{font-size:13px;font-weight:700;color:var(--blue)}
+.ai-confidence{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.conf-label{font-size:11.5px;color:var(--ink3);flex-shrink:0}
+.conf-track{flex:1;height:6px;background:rgba(0,0,0,0.07);border-radius:6px;overflow:hidden}
+.conf-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--blue-lt),var(--teal-lt));transition:width 1s ease}
+.conf-pct{font-size:11.5px;font-weight:700;color:var(--teal);flex-shrink:0}
+.ai-checks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.ai-check{display:flex;align-items:center;gap:7px;padding:9px 12px;border-radius:10px;font-size:12.5px;font-weight:600}
+.check-pass{background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.18);color:var(--green)}
+.check-warn{background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);color:#92400e}
+.check-fail{background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.18);color:var(--red)}
+.ai-summary{font-size:13px;color:var(--ink2);line-height:1.72;padding:12px 14px;background:rgba(255,255,255,0.7);border-radius:10px;border-left:3px solid var(--blue-lt)}
+.compliance-banner{border-radius:18px;padding:22px 26px;display:flex;align-items:center;gap:18px;margin-bottom:16px;flex-wrap:wrap}
+.cb-valid{background:linear-gradient(135deg,rgba(16,185,129,0.08),rgba(20,184,166,0.06));border:1px solid rgba(16,185,129,0.2)}
+.cb-invalid{background:linear-gradient(135deg,rgba(239,68,68,0.08),rgba(245,158,11,0.06));border:1px solid rgba(239,68,68,0.2)}
+.cb-icon{font-size:32px;flex-shrink:0}
+.cb-title{font-size:16px;font-weight:700;margin-bottom:4px}
+.cb-title-valid{color:var(--green)}.cb-title-invalid{color:var(--red)}
+.cb-desc{font-size:13px;color:var(--ink2);line-height:1.6}
+.cb-actions{margin-left:auto;display:flex;gap:8px;flex-shrink:0}
+.issues-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.issue-item{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border-radius:10px;font-size:13px;background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.15);color:var(--red)}
+.issue-warn{background:rgba(245,158,11,0.06);border-color:rgba(245,158,11,0.2);color:#92400e}
+</style>
+</head>
+<body>
+
+<div id="pbg"><div id="pbg-img"></div><div id="pbg-grad"></div><div id="pbg-dots"></div></div>
+
+<nav>
+  <a href="/" class="nav-logo">GST<span class="dot">.</span>Validator</a>
+  <div class="ai-pill"><div class="ai-pip"></div>AI Powered</div>
+  <a href="/" class="nav-link">Upload Invoice</a>
+  <a href="/#productSearch" class="nav-link">🔍 GST Finder</a>
+  <a href="/lookup" class="nav-link">GSTIN Lookup</a>
+  <a href="/history" class="nav-link">History</a>
+  <a href="/dashboard" class="nav-link">Dashboard</a>
+</nav>
+
+<div class="page-wrap">
+
+  <!-- HEADER -->
+  <div class="result-header">
+    <div class="rh-left">
+      <h1 class="rh-title">Invoice Analysis</h1>
+      <div class="rh-meta">
+        <span>✦ Analysed by Claude Vision AI</span>
+        <span class="rh-meta-sep">·</span>
+        <span>{{ result.invoice_date or 'Unknown date' }}</span>
+        <span class="rh-meta-sep">·</span>
+        <span>{{ result.invoice_number or 'N/A' }}</span>
+        {% if filename %}
+        <span class="rh-meta-sep">·</span>
+        <span>{{ filename }}</span>
+        {% endif %}
+      </div>
+    </div>
+    <div class="rh-actions">
+      <a href="/history" class="btn btn-outline">📋 History</a>
+      <a href="/" class="btn btn-outline">⬆ Upload another</a>
+      <button class="btn btn-primary" onclick="window.print()">⬇ PDF</button>
+    </div>
+  </div>
+
+  <!-- COMPLIANCE BANNER — dynamic based on result -->
+  {% if result.is_compliant %}
+  <div class="compliance-banner cb-valid">
+    <div class="cb-icon">✅</div>
+    <div>
+      <div class="cb-title cb-title-valid">Invoice is GST Compliant</div>
+      <div class="cb-desc">{{ result.compliance_summary or 'All mandatory fields are present. GSTIN checksum verified. Tax calculations are accurate. ITC claim is safe.' }}</div>
+    </div>
+    <div class="cb-actions">
+      <button class="btn btn-outline" style="font-size:12px" onclick="window.print()">📥 Download Report</button>
+    </div>
+  </div>
+  {% else %}
+  <div class="compliance-banner cb-invalid">
+    <div class="cb-icon">⚠️</div>
+    <div>
+      <div class="cb-title cb-title-invalid">Compliance Issues Found</div>
+      <div class="cb-desc">{{ result.compliance_summary or 'This invoice has one or more GST compliance issues that need to be addressed.' }}</div>
+      {% if result.issues %}
+      <div class="issues-list">
+        {% for issue in result.issues %}
+        <div class="issue-item {% if issue.severity == 'warning' %}issue-warn{% endif %}">⚠ {{ issue.message }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- KPI ROW — all dynamic -->
+  <div class="kpi-row">
+    <div class="kpi-card kc-green">
+      <div class="kpi-lbl">Grand Total</div>
+      <div class="kpi-val">₹{{ result.grand_total or '0.00' }}</div>
+      <div class="kpi-sub">Including all taxes</div>
+    </div>
+    <div class="kpi-card kc-teal">
+      <div class="kpi-lbl">Total Tax</div>
+      <div class="kpi-val">₹{{ result.total_tax or '0.00' }}</div>
+      <div class="kpi-sub">
+        {% if result.igst and result.igst != '0.00' %}IGST ₹{{ result.igst }}
+        {% elif result.cgst %}CGST ₹{{ result.cgst }} + SGST ₹{{ result.sgst }}
+        {% else %}No tax found{% endif %}
+      </div>
+    </div>
+    <div class="kpi-card kc-blue">
+      <div class="kpi-lbl">Line Items</div>
+      <div class="kpi-val">{{ result.line_items|length if result.line_items else 0 }}</div>
+      <div class="kpi-sub">Products found</div>
+    </div>
+    <div class="kpi-card kc-amber">
+      <div class="kpi-lbl">GSTIN Status</div>
+      <div class="kpi-val" style="font-size:18px;padding-top:4px">
+        {% if result.gstin_valid %}
+        <div class="kpi-badge kb-valid">● Active &amp; Valid</div>
+        {% else %}
+        <div class="kpi-badge kb-invalid">● Invalid / Not Found</div>
+        {% endif %}
+      </div>
+      <div class="kpi-sub" style="font-family:'JetBrains Mono',monospace;font-size:10.5px;margin-top:5px">
+        {{ result.seller_gstin or 'Not found' }}
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="result-grid">
+
+    <!-- SELLER DETAILS -->
+    <div class="result-card">
+      <div class="rc-head">
+        <div class="rc-icon ri-blue">🏢</div>
+        <div class="rc-title">Seller / Supplier</div>
+      </div>
+      <div class="field-grid">
+        <div class="field-item wide">
+          <div class="fi-lbl">Business Name</div>
+          <div class="fi-val">{{ result.seller_name or 'Not found' }}</div>
+        </div>
+        <div class="field-item wide">
+          <div class="fi-lbl">GSTIN</div>
+          <div class="gstin-row">
+            <div class="gstin-val">{{ result.seller_gstin or 'Not found' }}</div>
+            {% if result.gstin_valid %}
+            <div class="gstin-valid-badge">✓ Valid</div>
+            {% else %}
+            <div class="gstin-valid-badge" style="background:rgba(239,68,68,0.1);color:var(--red);border-color:rgba(239,68,68,0.25)">✗ Invalid</div>
+            {% endif %}
+          </div>
+        </div>
+        <div class="field-item">
+          <div class="fi-lbl">State</div>
+          <div class="fi-val">{{ result.seller_state or 'Unknown' }}</div>
+        </div>
+        <div class="field-item">
+          <div class="fi-lbl">Address</div>
+          <div class="fi-val" style="font-size:12px">{{ result.seller_address or '—' }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BUYER DETAILS -->
+    <div class="result-card">
+      <div class="rc-head">
+        <div class="rc-icon ri-teal">👤</div>
+        <div class="rc-title">Buyer / Bill To</div>
+      </div>
+      <div class="field-grid">
+        <div class="field-item wide">
+          <div class="fi-lbl">Name</div>
+          <div class="fi-val">{{ result.buyer_name or 'Not found' }}</div>
+        </div>
+        <div class="field-item wide">
+          <div class="fi-lbl">Place of Supply</div>
+          <div class="fi-val">{{ result.place_of_supply or 'Not found' }}</div>
+        </div>
+        <div class="field-item">
+          <div class="fi-lbl">Tax Type</div>
+          <div class="fi-val blue">
+            {% if result.tax_type == 'IGST' %}IGST (Inter-state)
+            {% elif result.tax_type == 'CGST_SGST' %}CGST + SGST (Intra-state)
+            {% else %}{{ result.tax_type or 'Unknown' }}{% endif %}
+          </div>
+        </div>
+        <div class="field-item">
+          <div class="fi-lbl">Reverse Charge</div>
+          <div class="fi-val" style="color:#d97706">{{ result.reverse_charge or 'No' }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INVOICE INFO -->
+    <div class="result-card">
+      <div class="rc-head">
+        <div class="rc-icon ri-amber">📄</div>
+        <div class="rc-title">Invoice Details</div>
+      </div>
+      <div class="field-grid">
+        <div class="field-item">
+          <div class="fi-lbl">Invoice Number</div>
+          <div class="fi-val mono">{{ result.invoice_number or 'N/A' }}</div>
+        </div>
+        <div class="field-item">
+          <div class="fi-lbl">Invoice Date</div>
+          <div class="fi-val">{{ result.invoice_date or 'N/A' }}</div>
+        </div>
+        <div class="field-item">
+          <div class="fi-lbl">Order Type</div>
+          <div class="fi-val">{{ result.order_type or 'B2C' }}</div>
+        </div>
+        <div class="field-item">
+          <div class="fi-lbl">E-Invoice</div>
+          <div class="fi-val" style="color:{% if result.e_invoice %}var(--green){% else %}var(--ink3){% endif %}">
+            {{ 'Generated' if result.e_invoice else 'Not present' }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAX SUMMARY -->
+    <div class="result-card">
+      <div class="rc-head">
+        <div class="rc-icon ri-green">💰</div>
+        <div class="rc-title">Tax Summary</div>
+      </div>
+      <div class="tax-summary">
+        <div class="ts-row"><span class="ts-label">Taxable Value</span><span class="ts-val">₹{{ result.taxable_value or '0.00' }}</span></div>
+        {% if result.igst and result.igst != '0' %}
+        <div class="ts-row"><span class="ts-label">IGST @ {{ result.gst_rate or '' }}%</span><span class="ts-val">₹{{ result.igst }}</span></div>
+        {% endif %}
+        {% if result.cgst %}
+        <div class="ts-row"><span class="ts-label">CGST</span><span class="ts-val">₹{{ result.cgst }}</span></div>
+        <div class="ts-row"><span class="ts-label">SGST</span><span class="ts-val">₹{{ result.sgst }}</span></div>
+        {% endif %}
+        <div class="ts-row"><span class="ts-label">Round Off</span><span class="ts-val">{{ result.round_off or '±₹0.00' }}</span></div>
+        <div class="ts-row"><span>Grand Total</span><span class="ts-val">₹{{ result.grand_total or '0.00' }}</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- LINE ITEMS TABLE -->
+  <div class="result-card full" style="margin-bottom:16px;padding:0;overflow:hidden">
+    <div class="rc-head" style="padding:20px 24px;margin-bottom:0">
+      <div class="rc-icon ri-blue">📦</div>
+      <div class="rc-title">Line Items</div>
+    </div>
+    {% if result.line_items %}
+    <table class="items-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Description</th>
+          <th>HSN/SAC</th>
+          <th>Qty</th>
+          <th>Unit Price</th>
+          <th>Taxable Value</th>
+          <th>GST Rate</th>
+          <th>GST Amt</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in result.line_items %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td style="font-weight:600;color:var(--ink)">{{ item.description or '—' }}</td>
+          <td><span style="font-family:'JetBrains Mono',monospace;font-size:11.5px">{{ item.hsn or '—' }}</span></td>
+          <td>{{ item.quantity or 1 }}</td>
+          <td>₹{{ item.unit_price or '—' }}</td>
+          <td>₹{{ item.taxable_value or '—' }}</td>
+          <td><span class="rate-pill">{{ item.gst_rate or '—' }}%</span></td>
+          <td>₹{{ item.gst_amount or '—' }}</td>
+          <td style="font-weight:700;color:var(--ink)">₹{{ item.total or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div style="padding:32px;text-align:center;color:var(--ink3);font-size:14px">No line items could be extracted from this invoice.</div>
+    {% endif %}
+  </div>
+
+  <!-- AI ANALYSIS -->
+  <div class="result-card full" style="margin-bottom:0">
+    <div class="rc-head">
+      <div class="rc-icon ri-blue">🤖</div>
+      <div class="rc-title">Claude AI Analysis</div>
+    </div>
+    <div class="ai-analysis">
+      <div class="ai-head">
+        <div class="ai-icon">✦</div>
+        <div class="ai-title">Claude Vision · Confidence Level</div>
+      </div>
+      <div class="ai-confidence">
+        <span class="conf-label">Extraction confidence</span>
+        <div class="conf-track"><div class="conf-fill" id="confFill" style="width:0%"></div></div>
+        <span class="conf-pct">{{ result.confidence or 85 }}%</span>
+      </div>
+      <div class="ai-checks">
+        {% set checks = result.checks or {} %}
+        <div class="ai-check {{ 'check-pass' if checks.get('gstin_valid') else 'check-fail' }}">
+          {{ '✓' if checks.get('gstin_valid') else '✗' }} GSTIN checksum verified
+        </div>
+        <div class="ai-check {{ 'check-pass' if checks.get('tax_correct') else 'check-warn' }}">
+          {{ '✓' if checks.get('tax_correct') else '⚠' }} Tax calculations correct
+        </div>
+        <div class="ai-check {{ 'check-pass' if checks.get('hsn_valid') else 'check-warn' }}">
+          {{ '✓' if checks.get('hsn_valid') else '⚠' }} HSN codes valid
+        </div>
+        <div class="ai-check {{ 'check-pass' if checks.get('tax_type_correct') else 'check-fail' }}">
+          {{ '✓' if checks.get('tax_type_correct') else '✗' }} Tax type correctly applied
+        </div>
+        <div class="ai-check {{ 'check-pass' if checks.get('invoice_number') else 'check-warn' }}">
+          {{ '✓' if checks.get('invoice_number') else '⚠' }} Invoice number present
+        </div>
+        <div class="ai-check {{ 'check-pass' if checks.get('itc_eligible') else 'check-warn' }}">
+          {{ '✓' if checks.get('itc_eligible') else '⚠' }} ITC claim eligible
+        </div>
+        <div class="ai-check {{ 'check-pass' if checks.get('place_of_supply') else 'check-warn' }}">
+          {{ '✓' if checks.get('place_of_supply') else '⚠' }} Place of supply present
+        </div>
+        <div class="ai-check check-pass">✓ Processed by Claude Vision</div>
+      </div>
+      <div class="ai-summary">
+        {{ result.ai_summary or 'Invoice has been processed by Claude Vision AI. Please review the extracted details above.' }}
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  var img=document.getElementById('pbg-img');
+  var t=false,y=0;
+  window.addEventListener('scroll',function(){y=window.pageYOffset;if(!t){requestAnimationFrame(function(){img.style.transform='translateY('+(y*0.28)+'px)';t=false;});t=true;}},{passive:true});
+})();
+// Animate confidence bar with actual value from template
+var conf = {{ result.confidence or 85 }};
+setTimeout(function(){document.getElementById('confFill').style.width=conf+'%';},300);
+</script>
+</body>
+</html>

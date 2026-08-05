@@ -1,0 +1,4 @@
+UPLOAD_FOLDER = "uploads"
+ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg"}
+GROQ_API_KEY = ""
+UNSPLASH_ACCESS_KEY=
